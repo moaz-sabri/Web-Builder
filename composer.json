@@ -2,7 +2,7 @@
   "name": "foundation/p-001-site-template",
   "description": "Customizable landing-page template: portfolio, shop, bookings. Single admin, no customer accounts.",
   "type": "project",
-  "license": "MIT",
+  "license": "proprietary",
   "require": {
     "ext-gd": "*",
     "ext-mbstring": "*",

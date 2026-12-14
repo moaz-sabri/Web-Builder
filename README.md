@@ -1,8 +1,8 @@
 # Site Template
 
-قالب موقع مفتوح المصدر بلوحة تحكم لمدير واحد: معرض أعمال، متجر بسيط، حجوزات، أو موقع تعريفي.
+قالب موقع بلوحة تحكم لمدير واحد: معرض أعمال، متجر بسيط، حجوزات، أو موقع تعريفي.
 
-*Open-source single-admin website template (PHP 8.2, Twig, Eloquent, Bootstrap 5.3). Arabic (RTL) and English.*
+*single-admin website template (PHP 8.2, Twig, Eloquent, Bootstrap 5.3). Arabic (RTL) and English.*
 
 ## المميزات
 
@@ -42,4 +42,4 @@ docker compose up -d
 
 ## الترخيص
 
-MIT. راجع [LICENSE](LICENSE).
+للاستخدام الشخصي غير التجاري فقط (ليس مفتوح المصدر) — راجع [LICENSE](LICENSE).

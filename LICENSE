@@ -1,21 +1,42 @@
-MIT License
+رخصة الاستخدام الشخصي — Personal Use License 1.0
 
-Copyright (c) 2026 Moaz Sabri
+Copyright (c) 2026 Moaz Sabri. All rights reserved. جميع الحقوق محفوظة.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## العربية
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+يُسمح لك، كشخص طبيعي، بما يلي مجاناً ولاستخدامك الشخصي غير التجاري فقط:
+تنزيل الكود، قراءته، تشغيله، وتعديله لنفسك.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+لا يُسمح بدون إذن كتابي من صاحب الحقوق بـ:
+1. إعادة نشر أو توزيع الكود أو أي نسخة معدلة منه، كلياً أو جزئياً.
+2. البيع أو التأجير أو الترخيص من الباطن أو أي استخدام تجاري.
+3. تقديمه كخدمة لآخرين، أو استخدامه داخل شركة أو مؤسسة أو لصالح عميل.
+4. إزالة هذه الرخصة أو إشعار الحقوق، أو نسبة العمل لنفسك.
+
+تسجيل الدخول: أنت حر في بناء نظام دخول خاص بنسختك الشخصية. خدمة الدخول
+الرسمية خاصة، تعمل عبر الموقع الرسمي للمشروع فقط، وليست جزءاً من هذه الرخصة.
+
+## English
+
+A natural person may, free of charge and for personal, non-commercial use only,
+download, read, run and modify this software for themselves.
+
+Without prior written permission from the copyright holder, you may not:
+1. Publish or distribute the software or any modified copy, in whole or in part.
+2. Sell, rent, sublicense or use it commercially.
+3. Offer it as a service to others, or use it within a company or organization
+   or on behalf of a client.
+4. Remove this license or the copyright notice, or present the work as your own.
+
+Sign-in: you may build your own sign-in for your personal copy. The official
+sign-in service is private, works only through the official project website and
+is not covered by this license.
+
+## Third-party components / مكوّنات الغير
+
+Third-party libraries and fonts keep their own licenses, see THIRD-PARTY-NOTICES.md.
+This license does not restrict the rights those licenses give you.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE COPYRIGHT
+HOLDER IS NOT LIABLE FOR ANY CLAIM OR DAMAGE ARISING FROM ITS USE.
+البرنامج مقدَّم "كما هو" دون أي ضمان، وصاحب الحقوق غير مسؤول عن أي ضرر ينتج عن استخدامه.

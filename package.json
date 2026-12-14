@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Site Template",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
