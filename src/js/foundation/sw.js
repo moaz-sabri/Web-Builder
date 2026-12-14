@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/src/js/foundation/sw.js) — do not edit in the project.
 // scripts/build.mjs fills in the cache name, the asset list and the offline page, and appends src/sw.extra.js.
 // Strategy: precache the whole shell; same-origin GET = cache first, network fallback;
 // pages = network first (fresh when online), cache when offline. Paths in BYPASS (default /api/) are never touched.

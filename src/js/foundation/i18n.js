@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/src/js/foundation/i18n.js) — do not edit in the project.
 // Translations come from src/i18n/<lang>.json (flat objects). The project wires them once:
 //
 //   import ar from "../../i18n/ar.json" with { type: "json" };

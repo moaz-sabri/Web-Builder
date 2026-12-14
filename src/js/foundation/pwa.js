@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/src/js/foundation/pwa.js) — do not edit in the project.
 // Registers the service worker that scripts/build.mjs writes, and exposes install / update hooks.
 //
 //   const pwa = registerPwa({ onUpdate: () => showUpdateBanner(pwa.update) });

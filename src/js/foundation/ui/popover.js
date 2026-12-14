@@ -1,4 +1,3 @@
-// Managed by Foundation — a trigger and its panel on the native popover: top layer, light dismiss, Escape.
 export function attachPopover(trigger, panel, onOpen) {
     panel.popover = "auto";
     // Align to the trigger's edge, flip upwards near the bottom, stay on screen.

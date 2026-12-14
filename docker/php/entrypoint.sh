@@ -1,5 +1,4 @@
 #!/bin/sh
-# Managed by Foundation — do not edit in the project.
 set -e
 cd /var/www/html
 [ -f .env ] || cp .env.example .env

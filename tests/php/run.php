@@ -1,5 +1,4 @@
 <?php
-// Managed by Foundation (kit/full-stack/tests/php/run.php) — do not edit in the project.
 // Runs every tests/php/*Test.php. Each test file returns ['name' => fn () => …]; a test fails by throwing.
 // Tests use SQLite in memory (DB_DRIVER=sqlite, DB_PATH=:memory:) unless the environment says otherwise.
 declare(strict_types=1);

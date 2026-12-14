@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/src/js/foundation/theme.js) — do not edit in the project.
 // Dark mode: the choice is "auto" | "light" | "dark"; the page gets <html data-bs-theme="light|dark">.
 //
 //   export const theme = createTheme({ storageKey: "p005.theme" });

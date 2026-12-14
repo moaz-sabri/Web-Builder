@@ -1,4 +1,3 @@
-// Managed by Foundation — the shared components (built by src/js/foundation/ui).
 .card { @extend %glass; border-radius: var(--radius-lg); box-shadow: var(--shadow); --bs-card-bg: var(--glass); --bs-card-color: var(--ink); animation: drop .18s ease-out; }
 .stat { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
 .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/scripts/serve.mjs) — do not edit in the project.
 // Development loop: build, rebuild on every change in src/, public/, templates/,
 // and (frontend only) serve the build root on http://127.0.0.1:8NNN.
 // Usage: node scripts/serve.mjs [--no-watch] [--no-server]

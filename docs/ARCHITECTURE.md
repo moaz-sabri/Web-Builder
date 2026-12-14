@@ -2,7 +2,7 @@
 
 ## الطبقات
 
-`Route → Middleware → Controller → Service → Repository → Model` في الخادم، و`ui → services → repositories`، و`domain` نقي بلا I/O (Foundation Standard).
+`Route → Middleware → Controller → Service → Repository → Model` في الخادم، و`ui → services → repositories`، و`domain` نقي بلا I/O.
 
 | الطبقة | الملفات | الدور |
 |---|---|---|
@@ -19,7 +19,7 @@ MySQL 8 (أو SQLite بـ `DB_DRIVER=sqlite`). المخطط كله في ملف �
 
 ## الإضافات
 
-- **Backend** على Core المشترك (Foundation full-stack).
+- **Backend** على Core المشترك .
 - **Redis** اختياري: كاش وجلسات وحدود المحاولات.
 - **هوية العميل**: الموقع العام يضع ألوان العميل وخطّه فوق التصميم المشترك (`src/sass/_theme.scss` + متغيرات من الإعدادات). لوحة التحكم بالتصميم المشترك كما هو.
 
@@ -27,7 +27,7 @@ MySQL 8 (أو SQLite بـ `DB_DRIVER=sqlite`). المخطط كله في ملف �
 
 ### Architecture — Site Template (P-001)
 
-`full-stack` حسب Foundation Standard v2: PHP 8.2 Native + Twig + Eloquent، MySQL 8 أو SQLite.
+`full-stack` PHP 8.2 Native + Twig + Eloquent، MySQL 8 أو SQLite.
 
 #### دورة الطلب
 ```
@@ -51,8 +51,8 @@ public/index.php → app/bootstrap.php → App::run(app/routes.php)
 
 #### الواجهة
 - Twig في `templates/` مع دوال المشروع في `app/bootstrap.php`.
-- `src/js/main.js` (Bootstrap Collapse + وحدات Foundation: theme, pwa) و`src/sass/{app,admin}.scss` → `public/assets/`.
-- الـ Service Worker من Foundation لا يلمس `/admin` و`/inquire` (`build.swBypass`).
+- `src/js/main.js` (Bootstrap Collapse + theme, pwa) و`src/sass/{app,admin}.scss` → `public/assets/`.
+- الـ Service Worker لا يلمس `/admin` و`/inquire` (`build.swBypass`).
 - الترجمة: `src/i18n/{ar,en}.json` لواجهة الموقع (`t()` في Twig و`Lang::t()` في PHP).
 
 ### محركات البحث (SEO) والنتائج المعزّزة

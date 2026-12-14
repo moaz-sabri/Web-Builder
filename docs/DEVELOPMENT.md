@@ -4,7 +4,6 @@
 ```bash
 npm install
 npm run dev        # بناء + مراقبة
-npm run check      # معيار Foundation + الترجمات
 npm test           # eslint + node --test
 npm run build      # → public/assets/
 ```
@@ -22,18 +21,18 @@ Docker: `docker compose up -d` → http://127.0.0.1:8001 · `docker compose exec
 | أمر طرفية | `app/Config/commands.php` |
 | نص واجهة | `src/i18n/*.json` (كل اللغات) ثم `t("key")` |
 | أنماط | `src/sass/app.scss` بعد `@import "foundation/index"` — بالمتغيرات فقط |
-| مكوّن واجهة عام | `src/js/foundation/ui/` في Foundation (ليس هنا) |
+| مكوّن واجهة عام | `src/js/foundation/ui/` |
 
 ## تفاصيل
 
 ### دليل المطوّر
 
-مرجع لفهم المشروع وتشغيله وتطويره. للوصفات الجاهزة (إضافة نوع موقع، قسم، حقل…) انظر قسم «دليل التوسعة» أدناه، وللنشر [DEPLOYMENT.md](DEPLOYMENT.md).
+مرجع لفهم المشروع وتشغيله وتطويره. للوصفات الجاهزة (إضافة نوع موقع، قسم، حقل…) انظر قسم «دليل التوسعة» أدناه، وللنشر [INSTALL.md](INSTALL.md).
 
 #### 1. الفلسفة
 - **قالب لا منصة:** نسخة مستقلة لكل عميل، بلا تعدد مستأجرين وبلا حسابات زبائن. حساب واحد: المدير.
 - **التخصيص ببيانات لا بكود:** نوع الموقع والأقسام والمظهر تُدار من اللوحة؛ المطوّر يوسّع عبر ملفات `app/Config/` وقوالب Twig.
-- **أقل تعقيد ممكن:** تبعيتا PHP فقط (Twig و Eloquent)، بلا إطار كامل — Foundation Standard v2. كل طبقة صغيرة وقابلة للقراءة في جلسة واحدة.
+- **أقل تعقيد ممكن:** تبعيتا PHP فقط (Twig و Eloquent)، بلا إطار كامل. كل طبقة صغيرة وقابلة للقراءة في جلسة واحدة.
 - **الأمان افتراضي:** CSRF، استعلامات مُجهَّزة، تهريب تلقائي، فحص رفع الصور، حدود معدّل.
 
 #### 2. التشغيل المحلي
@@ -57,9 +56,9 @@ php -S 127.0.0.1:8001 -t public public/index.php
 public/            جذر الويب: index.php (مُدار) + assets/ (ناتج البناء) + fonts/ + uploads/
 app/
   bootstrap.php    البيئة + Eloquent + دوال Twig الخاصة بالمشروع (money, json_ld, icon, ago …)
-  routes.php       كل المسارات (Router من Foundation)
+  routes.php       كل المسارات (Router)
   helpers.php      money()   — والمشتركة في app/Core/helpers.php: e() env() url() asset() t() base_path()
-  Core/            مُدار من Foundation: App, Router, Request, Response, View(Twig), Database(Eloquent),
+  Core/            App, Router, Request, Response, View(Twig), Database(Eloquent),
                    Schema, Cache(Redis/ملف), Session, Lang, Uploader, Logger, Console
   Controllers/     HTTP فقط: SiteController (عام), Admin/AuthController, Admin/AdminController
   Services/        منطق العمل: Settings, Section, Item, Inquiry, Auth, Install, Seo, Build, DemoSeeder
@@ -69,10 +68,10 @@ app/
   Config/          app.php (CSP) · commands.php · site-types.php · sections.php · settings.php
 database/schema.sql  القاعدة كاملة في ملف واحد (portable بين MySQL/SQLite، بلا ترحيل)
 templates/         layouts/ pages/ sections/ partials/ admin/   (Twig، أسماء kebab-case)
-src/               sass/ js/ i18n/  → تُبنى إلى public/assets (scripts/build.mjs من Foundation)
+src/               sass/ js/ i18n/  → تُبنى إلى public/assets (scripts/build.mjs)
 bin/console        db:install [--fresh] | db:status | install | types | build | seed-demo
 tests/             php/*Test.php (composer test) · *.test.mjs (npm test) · e2e.sh
-docker/            مُدار من Foundation: nginx/, php/, mysql/
+docker/            nginx/, php/, mysql/
 ```
 
 #### 4. دورة الطلب
@@ -140,7 +139,7 @@ $router->post('/admin/items', [$adm, 'itemSave'], $guard);   // $guard = [new Ad
 - **المظهر وقت التشغيل:** `layouts/site.twig` يحقن `--bs-primary` و`--accent` و`--site-radius` من الإعدادات. استعمل هذه المتغيرات لا ألوانًا ثابتة.
 - **RTL:** يُولَّد `app.rtl.css` من `app.css` عبر rtlcss؛ يُحمَّل تلقائيًا عند `lang=ar`. استعمل خصائص منطقية (`margin-inline-start`) في SCSS الخاص بك.
 - **JS:** `src/js/main.js` (ES6) يُجمَّع بـ esbuild إلى `public/assets/app.js` ويتضمن Collapse من Bootstrap فقط. CSP يمنع السكربتات المضمّنة (`script-src 'self'`) — لا تكتب `<script>` داخل القوالب.
-- الأوامر: `npm run build` · `npm run dev` (مراقبة). **ملفات البناء لا تُرفع إلى المستودع** (`public/assets/` في .gitignore) ليعمل الإنتاج دون Node؛ CI يتحقق أنها محدّثة (`git diff --exit-code`).
+- الأوامر: `npm run build` · `npm run dev` (مراقبة). **ملفات البناء لا تُرفع إلى المستودع** (`public/assets/` في .gitignore) ليعمل الإنتاج دون Node.
 
 #### 10. الكاش وRedis
 `app/Core/Cache.php`:
@@ -366,12 +365,9 @@ $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 3, 'he
 - **الألوان والحواف والوضع:** من لوحة الإعدادات (لا كود).
 - **تصميم أعمق:** `src/sass/_theme.scss` (متغيرات وأزرار) و`_site.scss` (مكوّنات)، ثم `npm run build` وارفع الناتج. لتغيير متغيرات Bootstrap نفسها عرّفها قبل `@import "bootstrap"` في `app.scss`.
 - **قالب قسم بديل:** عدّل `templates/sections/<type>.twig` مباشرة؛ أو أنشئ نوعًا جديدًا (وصفة 2) بدل كسر القديم.
-- **لغة جديدة:** انسخ `src/i18n/en.json` إلى `src/i18n/{code}.json` وترجم القيم، وأضف الرمز إلى `languages` في `foundation.json` (`npm run check` يتحقق من اكتمال المفاتيح).
+- **لغة جديدة:** انسخ `src/i18n/en.json` إلى `src/i18n/{code}.json` وترجم القيم، وأضف الرمز إلى `languages` في `foundation.json`.
 
 #### 11. سير العمل مع عدة عملاء
 القالب نسخة مستقلة لكل عميل:
-1. اعمل **fork** أو انسخ المستودع باسم العميل.
-2. ثبّته على استضافته (انظر [DEPLOYMENT.md](DEPLOYMENT.md))، واختر النوع وأنشئ حساب المدير، وسلّمه دليل `/admin/help`.
 3. أي تخصيص خاص بالعميل ضعه في فرع العميل: `app/Config/*` والقوالب والـ SCSS.
-4. لسحب تحسينات القالب الأم: أضفه كـ `upstream` ثم `git merge upstream/main`. الهجرات مرقّمة لذلك تُطبَّق تلقائيًا على قاعدة العميل عند أول طلب بعد التحديث.
 5. لا تضع بيانات العميل (`.env`, `storage/`, `public/uploads/`) في Git؛ هي في `.gitignore`.

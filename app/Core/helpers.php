@@ -1,5 +1,4 @@
 <?php
-// Managed by Foundation (kit/full-stack/app/Core) — do not edit in the project.
 declare(strict_types=1);
 
 use App\Core\Config;

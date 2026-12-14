@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/eslint.config.js) — do not edit in the project.
 import globals from "globals";
 
 // Only what catches real breakage: names that do not exist, and leftovers.

@@ -1,5 +1,4 @@
 <?php
-// Managed by Foundation (kit/full-stack/tests/php) — do not edit in the project.
 declare(strict_types=1);
 
 use App\Core\{App, Release, Request};

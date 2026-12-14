@@ -1,7 +1,22 @@
-<!-- Managed by Foundation — identical in every project. -->
-# الأمان — Site Template
+# الأمان
 
-- أبلغ عن أي ثغرة برسالة خاصة لصاحب المستودع، لا بـ issue عامة.
-- لا أسرار في Git: القيم الحساسة في `.env` فقط (`.env.example` بلا قيم حقيقية).
-- ترويسات الأمان و CSP: `docker/nginx/default.conf` (و`app/Config/app.php` في full-stack).
-- نص المستخدم يُدرج كنص دائماً (`h()` من `src/js/foundation/ui/dom.js`)، لا `innerHTML`.
+## الإبلاغ عن ثغرة
+
+استخدم **Security ← Report a vulnerability** في المستودع، ولا تفتح issue عامة.
+
+## الحماية الموجودة
+
+- رمز CSRF لكل POST.
+- استعلامات مُجهَّزة (Eloquent)، وتهريب تلقائي في Twig، و CSP.
+- كلمة المرور مخزنة بـ `password_hash`، مع حد لمحاولات الدخول.
+- الصور المرفوعة يُعاد ترميزها إلى WebP، ولا يُنفَّذ PHP داخل `uploads/`.
+- حماية نماذج الزوار من الإغراق.
+
+## قائمة ما قبل النشر
+
+- [ ] جذر الدومين هو `public/` فقط، حتى لا ينكشف `.env`.
+- [ ] أنشئ حساب المدير فور النشر: قبلها أي زائر يقدر ينشئه.
+- [ ] `APP_DEBUG=false` و `APP_KEY` عشوائي و `APP_URL` هو عنوانك الحقيقي.
+- [ ] كلمات مرور قاعدة البيانات غير الافتراضية.
+- [ ] HTTPS مفعّل. خلف reverse proxy تأكد أن PHP يستلم `HTTPS=on` ليكون الكوكي `Secure`، وأضف HSTS.
+- [ ] شغّل `composer audit` و `npm audit` دورياً.

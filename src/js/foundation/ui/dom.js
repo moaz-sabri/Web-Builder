@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/src/js/foundation/ui) — do not edit in the project.
 // h("div.card", { onclick, class, style: { "--x": 1 }, dataset: { id } }, child, ...)
 // Text always goes in as text (never HTML); styles go through the CSSOM, so a strict CSP keeps working.
 const PROPERTIES = new Set(["value", "checked", "disabled", "selected"]);

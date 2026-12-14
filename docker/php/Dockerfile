@@ -1,4 +1,3 @@
-# Managed by Foundation (kit/full-stack/docker/php/Dockerfile) — do not edit in the project.
 FROM php:8.2-fpm-alpine
 RUN apk add --no-cache libwebp-dev libjpeg-turbo-dev libpng-dev sqlite-dev tzdata git unzip $PHPIZE_DEPS \
  && docker-php-ext-configure gd --with-webp --with-jpeg \

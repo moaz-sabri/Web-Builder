@@ -1,4 +1,0 @@
-#!/bin/sh
-# Managed by Foundation (kit/checked) — do not edit in the project.
-# Runs the same checks as GitHub on the last commit. Skip once: git push --no-verify
-docker compose config --quiet && exec docker compose -f docker/check.yml run --rm --build check

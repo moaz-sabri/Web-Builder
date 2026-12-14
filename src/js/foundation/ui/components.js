@@ -1,4 +1,3 @@
-// Managed by Foundation — the shared building blocks of every screen (styles: src/sass/foundation).
 import { h } from "./dom.js";
 
 export const card = (title, ...body) => h("section.card.mb-3", {},

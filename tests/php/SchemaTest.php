@@ -1,5 +1,4 @@
 <?php
-// Managed by Foundation (kit/full-stack/tests/php) — do not edit in the project.
 // database/schema.sql is the whole database (decision 0014): it must load, and its foreign keys must hold.
 declare(strict_types=1);
 

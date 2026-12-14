@@ -1,4 +1,3 @@
-// Managed by Foundation (kit/common/scripts/build.mjs) — do not edit in the project.
 // Builds the project described by foundation.json:
 //   src/js  → <root>/assets/*.js      (esbuild)
 //   src/sass → <root>/assets/*.css    (sass, + *.rtl.css when an RTL language is enabled)

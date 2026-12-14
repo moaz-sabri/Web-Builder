@@ -1,4 +1,3 @@
-// Managed by Foundation — a "⋯" (or text) button with a menu of actions.
 import { h } from "./dom.js";
 import { attachPopover } from "./popover.js";
 

@@ -1,4 +1,3 @@
-// Managed by Foundation — one line-icon set for every project (24px grid, text colour).
 // icon("settings") → <svg class="icon">. A project adds its own with registerIcons({ name: "M…" }).
 const PATHS = {
     home: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
