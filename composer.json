@@ -1,0 +1,37 @@
+{
+  "name": "foundation/p-001-site-template",
+  "description": "Customizable landing-page template: portfolio, shop, bookings. Single admin, no customer accounts.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "ext-gd": "*",
+    "ext-mbstring": "*",
+    "ext-pdo": "*",
+    "illuminate/database": "^11.0",
+    "illuminate/events": "^11.0",
+    "php": ">=8.2",
+    "twig/twig": "^3.14"
+  },
+  "suggest": {
+    "ext-redis": "Redis cache + sessions (REDIS_HOST)"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    },
+    "files": [
+      "app/Core/helpers.php"
+    ]
+  },
+  "scripts": {
+    "test": "php tests/php/run.php",
+    "db:install": "php bin/console db:install"
+  },
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    },
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}

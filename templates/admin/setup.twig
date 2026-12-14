@@ -1,0 +1,13 @@
+{% extends 'layouts/bare.twig' %}
+{% block content %}
+<h1 class="h4">إعداد الموقع</h1>
+<p class="text-secondary">اختر نوع الموقع وأنشئ حساب المدير. كل شيء قابل للتعديل لاحقًا.</p>
+<form method="post" action="{{ url('/admin/setup') }}" class="vstack gap-3">
+  {{ csrf_field() }}
+  <div><label class="form-label">اسم الموقع</label><input class="form-control" name="name" required maxlength="150"></div>
+  <div><label class="form-label">نوع الموقع</label><select class="form-select" name="site_type">{% for k, t in types %}<option value="{{ k }}">{{ t.label }}</option>{% endfor %}</select></div>
+  <div><label class="form-label">اسم مستخدم المدير</label><input class="form-control" name="user" required minlength="3" autocomplete="username"></div>
+  <div><label class="form-label">كلمة المرور (8 أحرف على الأقل)</label><input class="form-control" type="password" name="pass" required minlength="8" autocomplete="new-password"></div>
+  <button class="btn btn-primary">إنشاء الموقع</button>
+</form>
+{% endblock %}

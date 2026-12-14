@@ -1,0 +1,165 @@
+// Design tokens. The admin injects --bs-primary / --accent / --site-radius on :root (layouts/site.twig).
+// Modern layered tonal surfaces; the single accent (--ac) is the site's primary colour.
+:root {
+  --bs-font-sans-serif: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --bs-body-line-height: 1.7;
+  --accent: #ff7a1a;
+  --site-radius: 1rem;
+  --r: var(--site-radius);
+  --r-lg: calc(var(--site-radius) * 1.5);
+  --bs-border-radius: var(--r);
+  --bs-border-radius-lg: var(--r-lg);
+
+  --ac: var(--bs-primary);
+  --ac-tx: var(--bs-primary);
+  --on: #fff;
+  --bg: #f8faf9;
+  --surf: #ffffff;
+  --surf2: #f1f4f2;
+  --tx: #111815;
+  --mut: #526059;
+  --bd: rgba(17, 24, 21, .09);
+  --wa: #16a34a;
+  --on-wa: #fff;
+  --sh: 0 1px 2px rgba(15, 23, 20, .04), 0 8px 24px -4px rgba(15, 23, 20, .06);
+  --sh-lg: 0 4px 12px rgba(15, 23, 20, .05), 0 20px 44px -8px rgba(15, 23, 20, .1);
+  --glass: rgba(255, 255, 255, .82);
+  --ac-sh: 0 4px 14px color-mix(in srgb, var(--ac) 28%, transparent);
+  --ring: color-mix(in srgb, var(--bs-primary) 35%, transparent);
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--tx);
+  --bs-secondary-color: var(--mut);
+  --bs-border-color: var(--bd);
+}
+
+[data-bs-theme="dark"] {
+  --ac: color-mix(in srgb, var(--bs-primary) 42%, white);
+  --ac-tx: var(--ac);
+  --on: color-mix(in srgb, var(--bs-primary) 25%, #000);
+  --bg: #0c0f0e;
+  --surf: #141917;
+  --surf2: #1d2421;
+  --tx: #edf2ef;
+  --mut: #9ca8a2;
+  --bd: rgba(255, 255, 255, .09);
+  --wa: #22c55e;
+  --on-wa: #052e16;
+  --sh: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -4px rgba(0, 0, 0, .4);
+  --sh-lg: 0 4px 12px rgba(0, 0, 0, .4), 0 20px 44px -8px rgba(0, 0, 0, .55);
+  --glass: rgba(20, 25, 23, .82);
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+h1, h2, h3, h4 {
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -.015em;
+}
+
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+a { color: var(--ac-tx); text-decoration: none; }
+.text-accent { color: var(--ac-tx) !important; }
+.text-secondary { color: var(--mut) !important; }
+.hp { position: absolute; inset-inline-start: -9999px; height: 0; opacity: 0; }
+
+// Surfaces
+.surface {
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+}
+.surface-lg { border-radius: var(--r-lg); }
+.card {
+  --bs-card-bg: var(--surf);
+  --bs-card-border-color: var(--bd);
+  box-shadow: var(--sh);
+}
+
+// Buttons
+.btn {
+  --bs-btn-border-radius: var(--r);
+  --bs-btn-padding-x: 1.4rem;
+  --bs-btn-font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 46px;
+  &.btn-lg { --bs-btn-padding-x: 1.75rem; --bs-btn-font-size: 1rem; min-height: 52px; font-weight: 800; }
+  &.btn-sm { min-height: 38px; --bs-btn-padding-x: 1rem; }
+}
+
+.btn-primary, .btn-accent {
+  --bs-btn-color: var(--on);
+  --bs-btn-bg: var(--ac);
+  --bs-btn-border-color: var(--ac);
+  --bs-btn-hover-color: var(--on);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--ac) 88%, #000);
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+  --bs-btn-active-color: var(--on);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-bg);
+  box-shadow: var(--ac-sh);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ac-tx);
+  --bs-btn-border-color: var(--bd);
+  --bs-btn-bg: var(--surf);
+  --bs-btn-hover-color: var(--on);
+  --bs-btn-hover-bg: var(--ac);
+  --bs-btn-hover-border-color: var(--ac);
+  --bs-btn-active-color: var(--on);
+  --bs-btn-active-bg: var(--ac);
+}
+
+.btn-wa {
+  --bs-btn-color: var(--on-wa);
+  --bs-btn-bg: var(--wa);
+  --bs-btn-border-color: var(--wa);
+  --bs-btn-hover-color: var(--on-wa);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--wa) 88%, #000);
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+}
+
+.btn-glass {
+  --bs-btn-color: var(--tx);
+  --bs-btn-bg: var(--surf);
+  --bs-btn-border-color: var(--bd);
+  --bs-btn-hover-bg: var(--surf2);
+  --bs-btn-hover-color: var(--tx);
+  --bs-btn-hover-border-color: var(--bd);
+}
+
+// Forms
+.form-control, .form-select {
+  min-height: 48px;
+  font-size: .98rem;
+  background-color: var(--bg);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: var(--r);
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+  &::placeholder { color: var(--mut); opacity: .75; }
+  &:focus {
+    background-color: var(--surf);
+    color: var(--tx);
+    border-color: var(--ac);
+    box-shadow: 0 0 0 3.5px var(--ring);
+  }
+}
+
+textarea.form-control { min-height: 112px; }
+.form-label { font-weight: 700; font-size: .92rem; margin-bottom: .4rem; }
+.alert { border-radius: var(--r); border: 1px solid var(--bd); }

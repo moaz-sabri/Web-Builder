@@ -1,0 +1,27 @@
+{% extends 'layouts/admin.twig' %}
+{% set c = inq_counts() %}
+{% set tabs = [['', 'الكل', (c.new ?? 0) + (c.done ?? 0) + (c.cancelled ?? 0)], ['new', 'جديد', c.new ?? 0], ['done', 'منجز', c.done ?? 0], ['cancelled', 'ملغى', c.cancelled ?? 0]] %}
+{% set sl = {'new': 'جديد', 'done': 'منجز', 'cancelled': 'ملغى'} %}
+{% block content %}
+<div class="a-tools"><nav class="a-tabs" aria-label="تصفية الحالة">{% for f in tabs %}<a class="{{ status == f[0] ? 'on' }}" href="{{ url('/admin/inquiries' ~ (f[0] ? '?status=' ~ f[0] : '')) }}">{{ f[1] }} <em>{{ f[2] }}</em></a>{% endfor %}</nav></div>
+{% if not rows %}<div class="a-empty"><div class="big">{{ icon('inbox') }}</div><p class="mb-0">لا يوجد شيء هنا.</p></div>{% endif %}
+{% for q in rows %}
+<article class="a-card a-inq st-{{ q.status }}" style="--k:{{ min(loop.index0, 8) }}">
+  <div class="top"><span class="av">{{ q.name|slice(0,1) }}</span>
+    <div class="who"><b>{{ q.name }}</b><small>{{ ago(q.created_at) }}{% if q.item_title %} · {{ q.item_title }}{% endif %}{% if q.quantity %} × {{ q.quantity }}{% endif %}</small></div>
+    <span class="pill {{ q.status }}">{{ sl[q.status] ?? q.status }}</span></div>
+  <div class="info">
+    {% if q.phone %}<span>{{ icon('phone') }}<a href="tel:{{ q.phone }}" dir="ltr">{{ q.phone }}</a></span>{% endif %}
+    {% if q.email %}<span>{{ icon('mail') }}<a href="mailto:{{ q.email }}">{{ q.email }}</a></span>{% endif %}
+    {% if q.date_wanted %}<span>{{ icon('calendar') }}{{ q.date_wanted }} {{ q.time_wanted }}</span>{% endif %}
+  </div>
+  {% if q.message %}<p class="msg">{{ q.message|nl2br }}</p>{% endif %}
+  <div class="acts">
+    {% for k, v in {'new': 'جديد', 'done': 'تم', 'cancelled': 'إلغاء'} %}{% if q.status != k %}
+      <form method="post" action="{{ url('/admin/inquiries/' ~ q.id) }}">{{ csrf_field() }}<input type="hidden" name="status" value="{{ k }}"><button class="btn btn-sm {{ k == 'done' ? 'btn-primary' : 'btn-outline-primary' }}">{{ v }}</button></form>
+    {% endif %}{% endfor %}
+    <form method="post" action="{{ url('/admin/inquiries/' ~ q.id ~ '/delete') }}" data-confirm="حذف؟">{{ csrf_field() }}<button class="btn btn-sm btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+  </div>
+</article>
+{% endfor %}
+{% endblock %}

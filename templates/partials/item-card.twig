@@ -1,0 +1,8 @@
+<a class="item-card surface" href="{{ url('/items/' ~ it.id) }}">
+  <span class="thumb">{% if it.image %}<img src="{{ url(it.image) }}" alt="{{ it.title }}" loading="lazy">{% else %}<span class="mono">{{ it.title|slice(0,1) }}</span>{% endif %}</span>
+  <span class="info">
+    {% if it.category %}<span class="cat">{{ it.category }}</span>{% endif %}
+    <h3>{{ it.title }}</h3>
+    {% if type.prices and it.price is not null %}<span class="price">{{ money(it.price, s.currency) }}</span>{% endif %}
+  </span>
+</a>

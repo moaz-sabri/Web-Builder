@@ -1,0 +1,27 @@
+{% extends 'layouts/admin.twig' %}
+{% block content %}
+<form method="post" action="{{ url('/admin/items') }}" enctype="multipart/form-data" class="vstack gap-3">
+  {{ csrf_field() }}
+  <input type="hidden" name="id" value="{{ item.id ?? '' }}">
+  <div><label class="form-label">العنوان</label><input class="form-control" name="title" value="{{ item.title ?? '' }}" required maxlength="200"></div>
+  <div><label class="form-label">الوصف</label><textarea class="form-control" name="description" rows="5">{{ item.description ?? '' }}</textarea></div>
+  <div class="row g-2">
+    {% if type.prices %}<div class="col-md-6"><label class="form-label">السعر ({{ s.currency }})</label><input class="form-control" name="price" inputmode="decimal" value="{{ item.price ?? '' }}"></div>{% endif %}
+    <div class="col-md-6"><label class="form-label">التصنيف</label><select class="form-select" name="category_id"><option value="">—</option>{% for c in categories %}<option value="{{ c.id }}" {{ (item.category_id ?? 0) == c.id ? 'selected' }}>{{ c.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row g-2">
+    <div class="col-md-4"><label class="form-label">العلامة التجارية</label><input class="form-control" name="brand" value="{{ item.brand ?? '' }}" maxlength="120"></div>
+    <div class="col-md-4"><label class="form-label">رمز المنتج (SKU)</label><input class="form-control" name="sku" value="{{ item.sku ?? '' }}" maxlength="60" dir="ltr"></div>
+    <div class="col-md-4"><label class="form-label">التوفر</label><select class="form-select" name="availability">{% for k, l in {'in_stock': 'متوفر', 'out_of_stock': 'غير متوفر', 'preorder': 'طلب مسبق'} %}<option value="{{ k }}" {{ (item.availability ?? 'in_stock') == k ? 'selected' }}>{{ l }}</option>{% endfor %}</select></div>
+  </div>
+  <div><label class="form-label">المواصفات (سطر لكل مواصفة: الاسم | القيمة)</label><textarea class="form-control" name="specs" rows="5" placeholder="الأبعاد | 210 × 90 سم&#10;الخامة | خشب زان">{{ item.specs ?? '' }}</textarea></div>
+  <div><label class="form-label">الصورة</label>
+    {% if item.image ?? false %}<div class="mb-2"><img class="thumb-sm" src="{{ url(item.image) }}" alt=""> <label class="ms-2"><input type="checkbox" name="clear_image" value="1"> حذف</label></div>{% endif %}
+    <input class="form-control" type="file" name="image" accept="image/*"></div>
+  <div><label class="form-label">رابط خارجي (اختياري)</label><input class="form-control" name="link" value="{{ item.link ?? '' }}" placeholder="https://"></div>
+  <div><label class="form-label">الترتيب (الأصغر أولًا)</label><input class="form-control" type="number" name="position" value="{{ item.position ?? 0 }}"></div>
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="featured" value="1" id="f" {{ item.featured ?? false ? 'checked' }}><label class="form-check-label" for="f">مميّز</label></div>
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="active" value="1" id="a" {{ (item.active ?? 1) ? 'checked' }}><label class="form-check-label" for="a">ظاهر في الموقع</label></div>
+  <div><button class="btn btn-primary">حفظ</button> <a class="btn btn-outline-secondary" href="{{ url('/admin/items') }}">رجوع</a></div>
+</form>
+{% endblock %}

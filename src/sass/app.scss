@@ -1,0 +1,7 @@
+// Public site: the shared Foundation base; the client's brand (colours, radius, font) from the admin
+// settings is the template's function and comes on top (_theme.scss).
+@import "foundation/index";
+@import "fonts";
+@import "theme";
+@import "site";
+@import "motion";

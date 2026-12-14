@@ -1,0 +1,87 @@
+// Public-site motion. Content is always visible without JS: hidden states only apply under html.js,
+// and everything is switched off for prefers-reduced-motion.
+$ease: cubic-bezier(.2, .8, .2, 1);
+
+@keyframes m-in { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-float { 50% { transform: translateY(-12px) rotate(.4deg); } }
+@keyframes m-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.15); } }
+@keyframes m-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes m-pulse { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes m-shine { to { transform: translateX(420%) skewX(-20deg); } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+
+html { scroll-behavior: smooth; }
+body.site { animation: m-fade .5s both; }
+
+// ---- Scroll reveal (class added by JS)
+html.js .reveal { opacity: 0; }
+html.js .reveal.in { opacity: 1; animation: m-in .85s $ease backwards; animation-delay: var(--d, 0ms); }
+
+// ---- Scroll progress + header
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2000; background: linear-gradient(90deg, var(--ac), var(--accent)); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.site-nav { transition: box-shadow .3s, background .3s;
+  .nav-inner { transition: min-height .3s $ease; }
+  .logo { transition: transform .4s $ease; }
+  .navbar-brand:hover .logo { transform: rotate(-6deg) scale(1.06); }
+  &.scrolled { box-shadow: var(--sh); .nav-inner { min-height: 62px; } } }
+
+// ---- Hero: staged entrance, drifting colour blobs, floating image
+.hero { position: relative; overflow: hidden;
+  .container { position: relative; z-index: 1; }
+  .badge-soft, h1, .lead, .hero-actions { animation: m-in .9s $ease both; }
+  .badge-soft { animation-delay: .05s; } h1 { animation-delay: .15s; } .lead { animation-delay: .27s; } .hero-actions { animation-delay: .4s; }
+  .hero-img { animation: m-in 1s $ease .25s both, m-float 8s ease-in-out 1.4s infinite; box-shadow: 0 30px 60px color-mix(in srgb, var(--ac) 22%, transparent); }
+  &:not(.has-bg)::before, &:not(.has-bg)::after { content: ""; position: absolute; border-radius: 50%; filter: blur(70px); opacity: .35; pointer-events: none; animation: m-blob 14s ease-in-out infinite; }
+  &:not(.has-bg)::before { width: 380px; height: 380px; background: var(--ac); inset-block-start: -120px; inset-inline-end: 4%; }
+  &:not(.has-bg)::after { width: 320px; height: 320px; background: var(--accent); inset-block-end: -120px; inset-inline-start: 6%; animation-delay: -7s; opacity: .28; }
+  &.has-bg { background-attachment: scroll; } }
+
+// ---- Section title accent line
+.section-title::after { content: ""; display: block; width: 52px; height: 4px; border-radius: 4px; margin-top: 10px; background: linear-gradient(90deg, var(--ac), var(--accent)); transform-origin: left; }
+html.js .section-title.reveal:not(.in)::after { transform: scaleX(0); }
+html.js .section-title.reveal.in::after { animation: m-line .8s .3s $ease both; }
+.section-head .section-title::after { display: none; }
+
+// ---- Buttons: lift + shine
+.btn-primary, .btn-wa { position: relative; overflow: hidden; transition: transform .25s $ease, box-shadow .25s, background .2s;
+  &::before { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent); transform: skewX(-20deg); pointer-events: none; }
+  @media (hover: hover) { &:hover { transform: translateY(-3px); box-shadow: 0 12px 28px color-mix(in srgb, var(--ac) 38%, transparent); &::before { animation: m-shine .8s ease; } } }
+  &:active { transform: translateY(0) scale(.98); } }
+.btn-glass, .btn-outline-primary { transition: transform .25s $ease, background .2s, color .2s, border-color .2s; @media (hover: hover) { &:hover { transform: translateY(-2px); } } }
+
+// ---- Cards
+.item-card, .feature, .stat, .quote, .contact-list li { transition: transform .4s $ease, box-shadow .4s, border-color .4s; }
+.item-card { .thumb { position: relative; img { transition: transform .9s $ease; } &::after { content: "↗"; position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surf); color: var(--ac-tx); font-weight: 800; box-shadow: var(--sh); opacity: 0; transform: translateY(8px) scale(.8); transition: .35s $ease; } }
+  @media (hover: hover) { &:hover { transform: translateY(-8px); border-color: color-mix(in srgb, var(--ac) 45%, var(--bd)); box-shadow: 0 22px 44px color-mix(in srgb, var(--ac) 18%, transparent); .thumb img { transform: scale(1.09); } .thumb::after { opacity: 1; transform: none; } } } }
+.feature { .icon { transition: transform .45s $ease, background .3s, color .3s; } @media (hover: hover) { &:hover { transform: translateY(-6px); box-shadow: 0 18px 38px color-mix(in srgb, var(--ac) 14%, transparent); .icon { transform: rotate(-10deg) scale(1.15); background: var(--ac); color: var(--on); } } } }
+.stat { @media (hover: hover) { &:hover { transform: translateY(-5px); box-shadow: 0 16px 34px color-mix(in srgb, var(--ac) 14%, transparent); } } }
+.quote { @media (hover: hover) { &:hover { transform: translateY(-5px); } } }
+.contact-list li { @media (hover: hover) { &:hover { transform: translateX(-6px); border-color: var(--ac); } } }
+.gallery a { img { transition: transform .8s $ease; } &:hover img { transform: scale(1.1); } }
+.cat-chips a { transition: transform .25s $ease, background .2s, border-color .2s; &:hover { transform: translateY(-2px); border-color: var(--ac); } }
+.detail-img { transition: transform .8s $ease; @media (hover: hover) { &:hover { transform: scale(1.015); } } }
+
+// ---- FAQ
+.faq details { transition: border-color .3s, box-shadow .3s; &[open] { border-color: var(--ac); box-shadow: 0 10px 28px color-mix(in srgb, var(--ac) 12%, transparent); } summary { transition: color .2s; &:hover { color: var(--ac-tx); } } }
+
+// ---- CTA band
+.cta-box { position: relative; overflow: hidden;
+  &::before, &::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .12); pointer-events: none; animation: m-blob 12s ease-in-out infinite; }
+  &::before { width: 260px; height: 260px; inset-block-start: -90px; inset-inline-start: -60px; } &::after { width: 200px; height: 200px; inset-block-end: -80px; inset-inline-end: -40px; animation-delay: -6s; }
+  > * { position: relative; z-index: 1; } }
+
+// ---- Floating WhatsApp: pulse ring
+.wa-float { transition: transform .3s $ease; &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--wa); animation: m-pulse 2.4s ease-out infinite; pointer-events: none; } &:hover { transform: translateY(-4px) scale(1.04); } }
+
+// ---- Images fade in once loaded (class set by JS only)
+img.img-wait { opacity: 0; }
+img { transition: opacity .6s; }
+
+// ---- Reduced motion: no movement, everything visible
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html.js .reveal { opacity: 1; }
+  .scroll-progress { display: none; }
+}

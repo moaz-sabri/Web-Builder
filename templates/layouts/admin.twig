@@ -1,0 +1,52 @@
+{% set inq = inq_counts() %}
+{% set nav = [
+  ['المحتوى', [['/admin', 'home', 'الرئيسية'], ['/admin/sections', 'layout', 'أقسام الصفحة'], ['/admin/items', 'box', type.items], ['/admin/categories', 'tag', 'التصنيفات']]],
+  ['التواصل', [['/admin/inquiries', 'inbox', {'booking': 'الحجوزات', 'order': 'الطلبات', 'message': 'الرسائل'}[type.inquiry]]]],
+  ['النظام', [['/admin/settings', 'sliders', 'الإعدادات'], ['/admin/help', 'book', 'دليل الاستخدام']]]
+] %}
+<!doctype html>
+<html lang="ar" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>{% block title %}{{ title ?? 'الإدارة' }}{% endblock %} | {{ s.name }}</title>
+  <link rel="stylesheet" href="{{ asset('assets/admin.rtl.css') }}">
+  <style>:root{--bs-primary:{{ s.primary }};--bs-primary-rgb:{{ hex_rgb(s.primary) }};--bs-link-color:{{ s.primary }};--accent:{{ s.accent }}}</style>
+</head>
+<body class="admin">
+{% include 'partials/icons.twig' %}
+<div class="a-shell">
+  <aside class="a-side" id="side" aria-label="القائمة الرئيسية">
+    <div class="brand"><span class="logo">{% if s.logo %}<img src="{{ url(s.logo) }}" alt="">{% else %}{{ s.name|slice(0,1) }}{% endif %}</span><span>{{ s.name }}<small>لوحة التحكم</small></span></div>
+    <nav>
+      {% for g in nav %}
+        <div class="grp">{{ g[0] }}</div>
+        {% for it in g[1] %}
+          {% set on = it[0] == '/admin' ? req_path == url('/admin') : req_path starts with url(it[0]) %}
+          <a class="{{ on ? 'on' }}" href="{{ url(it[0]) }}">{{ icon(it[1]) }}<span>{{ it[2] }}</span>{% if it[0] == '/admin/inquiries' and (inq.new ?? 0) > 0 %}<span class="badge-n">{{ inq.new }}</span>{% endif %}</a>
+        {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <a class="btn" href="{{ url('/') }}" target="_blank" rel="noopener">{{ icon('external') }} عرض الموقع</a>
+      <form method="post" action="{{ url('/admin/logout') }}">{{ csrf_field() }}<button class="btn">{{ icon('logout') }} تسجيل الخروج</button></form>
+    </div>
+  </aside>
+  <div class="a-scrim" data-side-close></div>
+  <main class="a-main">
+    <div class="a-top">
+      <button class="icon-btn menu-btn" type="button" data-side-toggle aria-label="القائمة" aria-controls="side">{{ icon('menu') }}</button>
+      <div class="crumb">{{ icon('home') }} <span>{{ s.name }}</span></div>
+      <span class="sp"></span>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="تبديل الوضع الفاتح والداكن">{{ icon('moon') }}</button>
+    </div>
+    <div class="a-head">
+      <div><h1>{{ title ?? '' }}</h1>{% if subtitle ?? false %}<p>{{ subtitle }}</p>{% endif %}</div>
+      <div class="actions">{% block actions %}{% endblock %}</div>
+    </div>
+    {% if flash %}<div class="alert alert-{{ flash.type }}" role="status" data-flash data-type="{{ flash.type }}">{{ flash.msg }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script type="module" src="{{ asset('assets/app.js') }}"></script>
+</body>
+</html>

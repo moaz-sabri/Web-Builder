@@ -1,0 +1,6 @@
+<section class="section band" id="items"><div class="container">
+  <div class="section-head"><h2 class="section-title">{{ sec.title }}</h2><a href="{{ url('/items') }}">{{ t('items.view_all') }}</a></div>
+  {% if d.intro %}<p class="muted" style="margin-top:-1rem;margin-bottom:1.5rem">{{ d.intro }}</p>{% endif %}
+  {% if not sec.items %}<p class="muted">{{ t('items.coming_soon', {items: type.items}) }}</p>{% endif %}
+  <div class="cols c4">{% for it in sec.items %}{% include 'partials/item-card.twig' %}{% endfor %}</div>
+</div></section>

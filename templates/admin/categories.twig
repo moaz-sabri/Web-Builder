@@ -1,0 +1,12 @@
+{% extends 'layouts/admin.twig' %}
+{% set subtitle = 'نظّم ' ~ type.items ~ ' في تصنيفات يسهل تصفحها.' %}
+{% block content %}
+<form method="post" action="{{ url('/admin/categories') }}" class="a-card d-flex gap-2 flex-wrap mb-3">{{ csrf_field() }}<input class="form-control w-auto flex-grow-1" name="name" placeholder="تصنيف جديد" required><button class="btn btn-primary">{{ icon('plus') }} إضافة</button></form>
+{% for c in categories %}
+<div class="a-card a-sec" style="--k:{{ min(loop.index0, 10) }}">
+  <span class="num">{{ c.items_count }}</span>
+  <form method="post" action="{{ url('/admin/categories/' ~ c.id) }}" class="d-flex gap-2 flex-grow-1">{{ csrf_field() }}<input class="form-control" name="name" value="{{ c.name }}" aria-label="اسم التصنيف"><button class="btn btn-outline-primary">حفظ</button></form>
+  <form method="post" action="{{ url('/admin/categories/' ~ c.id ~ '/delete') }}" data-confirm="حذف التصنيف؟ (العناصر تبقى دون تصنيف)">{{ csrf_field() }}<button class="btn btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+</div>
+{% endfor %}
+{% endblock %}

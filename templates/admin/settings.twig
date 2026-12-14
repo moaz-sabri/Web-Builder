@@ -1,0 +1,53 @@
+{% extends 'layouts/admin.twig' %}
+{% macro opt(value, current, label) %}<option value="{{ value }}" {{ value == current ? 'selected' }}>{{ label }}</option>{% endmacro %}
+{% import _self as m %}
+{% block content %}
+<form method="post" action="{{ url('/admin/settings') }}" enctype="multipart/form-data" class="vstack gap-3">
+  {{ csrf_field() }}
+  <fieldset class="card card-body"><legend class="h6">الهوية</legend>
+    <label class="form-label">اسم الموقع</label><input class="form-control mb-2" name="s[name]" value="{{ s.name }}" required>
+    <label class="form-label">الشعار النصي</label><input class="form-control mb-2" name="s[tagline]" value="{{ s.tagline }}">
+    <label class="form-label">وصف SEO</label><input class="form-control mb-2" name="s[meta_description]" value="{{ s.meta_description }}" maxlength="200">
+    <label class="form-label">الشعار (صورة)</label><input class="form-control" type="file" name="logo" accept="image/*">
+    {% if s.logo %}<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="clear_logo" value="1" id="cl"><label class="form-check-label" for="cl">حذف الشعار الحالي</label></div>{% endif %}
+  </fieldset>
+  <fieldset class="card card-body"><legend class="h6">نوع الموقع والسلوك</legend>
+    <label class="form-label">النوع</label>
+    <select class="form-select mb-1" name="s[site_type]">{% for k, t in types %}{{ m.opt(k, s.site_type, t.label) }}{% endfor %}</select>
+    <small class="text-secondary mb-2">تغيير النوع يبدّل التسميات ونموذج الطلب (رسالة / طلب / حجز) دون حذف أقسامك.</small>
+    <div class="row g-2"><div class="col-md-6"><label class="form-label">العملة</label><input class="form-control" name="s[currency]" value="{{ s.currency }}" maxlength="10"></div>
+    <div class="col-md-6"><label class="form-label">اللغة</label><select class="form-select" name="s[lang]">{% for code, info in langs() %}{{ m.opt(code, s.lang, info.name ~ (info.dir == 'rtl' ? ' (RTL)' : ' (LTR)')) }}{% endfor %}</select></div></div>
+  </fieldset>
+  <fieldset class="card card-body"><legend class="h6">محركات البحث (SEO)</legend>
+    <div class="row g-2">
+      <div class="col-md-6"><label class="form-label">الاسم الرسمي للشركة</label><input class="form-control" name="s[legal_name]" value="{{ s.legal_name }}" maxlength="200"></div>
+      <div class="col-md-6"><label class="form-label">المدينة</label><input class="form-control" name="s[city]" value="{{ s.city }}" maxlength="100"></div>
+      <div class="col-md-6"><label class="form-label">رمز الدولة (SA)</label><input class="form-control" name="s[country]" value="{{ s.country }}" maxlength="2" dir="ltr"></div>
+      <div class="col-md-6"><label class="form-label">رمز العملة ISO (SAR)</label><input class="form-control" name="s[currency_code]" value="{{ s.currency_code }}" maxlength="3" dir="ltr"></div>
+    </div>
+    <small class="text-secondary mt-2">تُستخدم في بيانات Google المنظّمة (الشركة، السعر، العنوان). عنوان الموقع الأساسي يُضبط من APP_URL في ملف .env.</small>
+  </fieldset>
+  <fieldset class="card card-body"><legend class="h6">المظهر</legend>
+    <div class="row g-2">
+      <div class="col-md-3"><label class="form-label">اللون الأساسي</label><input class="form-control form-control-color w-100" type="color" name="s[primary]" value="{{ s.primary }}"></div>
+      <div class="col-md-3"><label class="form-label">لون التمييز</label><input class="form-control form-control-color w-100" type="color" name="s[accent]" value="{{ s.accent }}"></div>
+      <div class="col-md-3"><label class="form-label">الوضع</label><select class="form-select" name="s[theme]">{{ m.opt('light', s.theme, 'فاتح') }}{{ m.opt('dark', s.theme, 'داكن') }}{{ m.opt('auto', s.theme, 'تلقائي') }}</select></div>
+      <div class="col-md-3"><label class="form-label">استدارة الحواف</label><select class="form-select" name="s[radius]">{{ m.opt('none', s.radius, 'بدون') }}{{ m.opt('sm', s.radius, 'صغيرة') }}{{ m.opt('md', s.radius, 'متوسطة') }}{{ m.opt('lg', s.radius, 'كبيرة') }}</select></div>
+    </div>
+  </fieldset>
+  <fieldset class="card card-body"><legend class="h6">التواصل</legend>
+    <div class="row g-2">
+    {% for k, l in {'phone': 'الهاتف', 'whatsapp': 'واتساب (بصيغة دولية)', 'email': 'البريد', 'address': 'العنوان', 'map_url': 'رابط الخريطة', 'instagram': 'Instagram (رابط)', 'facebook': 'Facebook (رابط)', 'x': 'X (رابط)', 'tiktok': 'TikTok (رابط)', 'youtube': 'YouTube (رابط)', 'footer': 'نص التذييل'} %}
+      <div class="col-md-6"><label class="form-label">{{ l }}</label><input class="form-control" name="s[{{ k }}]" value="{{ attribute(s, k) }}"></div>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <div><button class="btn btn-primary">حفظ</button></div>
+</form>
+<form method="post" action="{{ url('/admin/password') }}" class="card card-body mt-4 vstack gap-2">
+  {{ csrf_field() }}<h2 class="h6">تغيير كلمة المرور</h2>
+  <input class="form-control" type="password" name="current" placeholder="الحالية" required autocomplete="current-password">
+  <input class="form-control" type="password" name="new" placeholder="الجديدة (8+)" required minlength="8" autocomplete="new-password">
+  <div><button class="btn btn-outline-primary">تغيير</button></div>
+</form>
+{% endblock %}

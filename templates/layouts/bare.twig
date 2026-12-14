@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>{{ title ?? 'الإدارة' }} | {{ s.name }}</title><link rel="stylesheet" href="{{ asset('assets/admin.rtl.css') }}">
+  <style>:root{--bs-primary:{{ s.primary }};--bs-primary-rgb:{{ hex_rgb(s.primary) }};--accent:{{ s.accent }}}</style>
+</head>
+<body class="admin-auth">
+{% include 'partials/icons.twig' %}
+<span class="orb o1"></span><span class="orb o2"></span>
+<div class="auth-card">
+  <div class="mark">{{ icon('lock') }}</div>
+  {% if flash %}<div class="alert alert-{{ flash.type }}">{{ flash.msg }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</div>
+<script type="module" src="{{ asset('assets/app.js') }}"></script>
+</body></html>

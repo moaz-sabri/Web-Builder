@@ -1,0 +1,85 @@
+{% set active = active ?? "" %}
+{% set rtl = s.lang == 'ar' %}
+{% set radius = {'none': '0', 'sm': '.5rem', 'md': '1rem', 'lg': '1.5rem'}[s.radius] ?? '1rem' %}
+<!doctype html>
+<html lang="{{ s.lang }}" dir="{{ rtl ? 'rtl' : 'ltr' }}" data-bs-theme="{{ s.theme == 'dark' ? 'dark' : 'light' }}" data-theme-mode="{{ s.theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ s.name }}{% if s.tagline %} | {{ s.tagline }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{{ seo.description }}">
+  <link rel="canonical" href="{{ seo.canonical }}">
+  <meta name="robots" content="{{ seo.robots }}">
+  <meta property="og:site_name" content="{{ s.name }}">
+  <meta property="og:locale" content="{{ s.lang == 'ar' ? 'ar_AR' : 'en_US' }}">
+  <meta property="og:type" content="{{ seo.og_type }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical }}">
+  {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+  <meta name="twitter:card" content="{{ seo.image ? 'summary_large_image' : 'summary' }}">
+  <meta name="twitter:title" content="{{ seo.title }}">
+  <meta name="twitter:description" content="{{ seo.description }}">
+  {% if seo.image %}<meta name="twitter:image" content="{{ seo.image }}">{% endif %}
+  {% if seo.graph %}<script type="application/ld+json">{{ json_ld(seo.graph) }}</script>{% endif %}
+  <meta name="theme-color" content="{{ s.primary }}">
+  <link rel="stylesheet" href="{{ asset(rtl ? 'assets/app.rtl.css' : 'assets/app.css') }}">
+  <style>:root{--bs-primary:{{ s.primary }};--bs-primary-rgb:{{ hex_rgb(s.primary) }};--bs-link-color:{{ s.primary }};--accent:{{ s.accent }};--site-radius:{{ radius }}}</style>
+  <link rel="manifest" href="{{ url('/manifest.webmanifest') }}">
+  <link rel="apple-touch-icon" href="{{ url('/icons/icon-192.png') }}?c={{ s.primary|replace({'#': ''}) }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body class="site">
+<header class="navbar navbar-expand-md site-nav">
+  <div class="container"><div class="nav-inner">
+    <a class="navbar-brand" href="{{ url('/') }}">
+      <span class="logo">{% if s.logo %}<img src="{{ url(s.logo) }}" alt="">{% else %}{{ s.name|slice(0,1) }}{% endif %}</span><span>{{ s.name }}</span>
+    </a>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="{{ t('nav.menu') }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav mx-md-auto align-items-md-center">
+        <li class="nav-item"><a class="nav-link{{ active == 'home' ? ' active' }}" href="{{ url('/') }}">{{ t('nav.home') }}</a></li>
+        <li class="nav-item"><a class="nav-link{{ active == 'items' ? ' active' }}" href="{{ url('/items') }}">{{ type.items }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url('/#about') }}">{{ t('nav.about') }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url('/#contact') }}">{{ t('nav.contact') }}</a></li>
+      </ul>
+      <div class="nav-end">
+        <button class="btn btn-glass theme-btn" data-theme-toggle aria-label="{{ t('actions.theme_toggle') }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button class="btn btn-glass" id="pwa-install-btn" hidden>{{ t('actions.install_app') }}</button>
+        <a class="btn btn-primary" href="{{ url('/#contact') }}">{{ type.cta }}</a>
+      </div>
+    </div>
+  </div></div>
+</header>
+{% if flash %}<div class="alert alert-{{ flash.type }} text-center rounded-0 mb-0" role="status">{{ flash.msg }}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer"><div class="container">
+  <div class="foot-grid">
+    <div><div class="brand"><span class="logo">{% if s.logo %}<img src="{{ url(s.logo) }}" alt="">{% else %}{{ s.name|slice(0,1) }}{% endif %}</span>{{ s.name }}</div>{% if s.tagline %}<p class="mb-0">{{ s.tagline }}</p>{% endif %}</div>
+    <div class="links"><strong>{{ t('footer.links') }}</strong><a href="{{ url('/') }}">{{ t('nav.home') }}</a><a href="{{ url('/items') }}">{{ type.items }}</a></div>
+    <div><strong>{{ t('nav.contact') }}</strong>
+      <div class="social">
+      {% for key, label in {'instagram': 'Instagram', 'facebook': 'Facebook', 'x': 'X', 'tiktok': 'TikTok', 'youtube': 'YouTube'} %}
+        {% if attribute(s, key) %}<a href="{{ attribute(s, key) }}" rel="noopener" target="_blank">{{ label }}</a>{% endif %}
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="copy">© {{ year() }} {{ s.name }}{% if s.footer %} — {{ s.footer }}{% endif %}</div>
+</div></footer>
+{% if s.whatsapp or s.phone %}
+<div class="action-bar">
+  {% if s.phone %}<a class="btn btn-glass btn-icon" href="tel:{{ s.phone }}" aria-label="{{ t('actions.call') }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>{% endif %}
+  {% if s.whatsapp %}<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/{{ digits(s.whatsapp) }}">{{ t('actions.whatsapp') }}</a>{% endif %}
+  <a class="btn btn-primary" href="{{ url('/#contact') }}">{{ type.cta }}</a>
+</div>
+{% endif %}
+{% if s.whatsapp %}<a class="wa-float" target="_blank" rel="noopener" href="https://wa.me/{{ digits(s.whatsapp) }}">{{ t('actions.whatsapp') }}</a>{% endif %}
+<div class="pwa-update-banner" id="pwa-update-banner" hidden>
+  <span>{{ t('actions.update_available') }}</span>
+  <button type="button" class="btn btn-primary btn-sm" id="pwa-reload-btn">{{ t('actions.update_now') }}</button>
+</div>
+<script type="module" src="{{ asset('assets/app.js') }}"></script>
+</body>
+</html>

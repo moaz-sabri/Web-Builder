@@ -1,0 +1,32 @@
+{% extends 'layouts/admin.twig' %}
+{% set subtitle = items|length ~ ' عنصر' %}
+{% block actions %}<a class="btn btn-primary" href="{{ url('/admin/items/new') }}">{{ icon('plus') }} إضافة</a>{% endblock %}
+{% block content %}
+{% if not items %}
+  <div class="a-empty"><div class="big">{{ icon('box') }}</div><h2 class="h5">لا يوجد شيء بعد</h2><p>أضف أول {{ type.item }} ليظهر في موقعك وفي نتائج البحث.</p><a class="btn btn-primary" href="{{ url('/admin/items/new') }}">{{ icon('plus') }} إضافة {{ type.item }}</a></div>
+{% else %}
+<div class="a-tools"><label class="search">{{ icon('search') }}<input class="form-control" type="search" placeholder="ابحث بالاسم أو التصنيف أو SKU" data-filter aria-label="بحث"></label></div>
+<div class="a-grid items">
+  {% for it in items %}
+  <article class="a-card a-item hov" style="--i:{{ min(loop.index0, 10) }}" data-filter-item="{{ (it.title ~ ' ' ~ it.category ~ ' ' ~ it.sku ~ ' ' ~ it.brand)|lower }}">
+    <div class="im">
+      {% if it.image %}<img src="{{ url(it.image) }}" alt="" loading="lazy">{% else %}<span class="mono">{{ it.title|slice(0,1) }}</span>{% endif %}
+      <div class="tags">
+        {% if it.featured %}<span class="pill feat">مميّز</span>{% endif %}
+        {% if not it.active %}<span class="pill hidden">مخفي</span>{% endif %}
+        {% if type.schema == 'Product' %}<span class="pill {{ it.availability }}">{{ availability_label(it.availability) }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="bd"><h3>{{ it.title }}</h3><small>{{ it.category ?: 'بدون تصنيف' }}</small>
+      {% if type.prices and it.price is not null %}<div class="pr">{{ money(it.price, s.currency) }}</div>{% endif %}
+      {% if it.sku %}<div class="meta">{{ it.sku }}</div>{% endif %}</div>
+    <div class="ft">
+      <a class="btn btn-outline-primary" href="{{ url('/admin/items/' ~ it.id) }}">{{ icon('edit') }} تعديل</a>
+      <form method="post" action="{{ url('/admin/items/' ~ it.id ~ '/delete') }}" data-confirm="حذف نهائي؟">{{ csrf_field() }}<button class="btn btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="a-empty" data-filter-empty hidden style="margin-top:16px"><div class="big">{{ icon('search') }}</div><p class="mb-0">لا توجد نتائج مطابقة.</p></div>
+{% endif %}
+{% endblock %}

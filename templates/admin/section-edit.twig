@@ -1,0 +1,35 @@
+{% extends 'layouts/admin.twig' %}
+{% block content %}
+<p><a href="{{ url('/admin/sections') }}">← الأقسام</a> · <span class="text-secondary">{{ def.label }}</span></p>
+<form method="post" action="{{ url('/admin/sections/' ~ sec.id) }}" enctype="multipart/form-data" class="vstack gap-3">
+  {{ csrf_field() }}
+  <div><label class="form-label">عنوان القسم</label><input class="form-control" name="title" value="{{ sec.title }}" required></div>
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="enabled" value="1" id="en" {{ sec.enabled ? 'checked' }}><label class="form-check-label" for="en">ظاهر في الموقع</label></div>
+  {% for name, f in def.fields %}
+    {% set kind = f[0] %}{% set val = sec.data[name] ?? '' %}
+    <div>
+    {% if kind == 'textarea' %}
+      <label class="form-label">{{ f[1] }}</label><textarea class="form-control" name="f[{{ name }}]" rows="4">{{ val }}</textarea>
+    {% elseif kind == 'select' %}
+      <label class="form-label">{{ f[1] }}</label><select class="form-select" name="f[{{ name }}]">{% for k, v in f[2] %}<option value="{{ k }}" {{ val == k ? 'selected' }}>{{ v }}</option>{% endfor %}</select>
+    {% elseif kind == 'number' %}
+      <label class="form-label">{{ f[1] }}</label><input class="form-control" type="number" min="1" max="60" name="f[{{ name }}]" value="{{ val }}">
+    {% elseif kind == 'lines' %}
+      <label class="form-label">{{ f[1] }} <small class="text-secondary">(سطر لكل عنصر — الأعمدة: {{ f[2]|join(' | ') }})</small></label>
+      <textarea class="form-control" name="f[{{ name }}]" rows="6" dir="auto">{{ lines_text(val is iterable ? val : []) }}</textarea>
+    {% elseif kind == 'image' %}
+      <label class="form-label">{{ f[1] }}</label>
+      {% if val %}<div class="mb-2"><img class="thumb-sm" src="{{ url(val) }}" alt=""> <label class="ms-2"><input type="checkbox" name="clear_{{ name }}" value="1"> حذف</label></div>{% endif %}
+      <input class="form-control" type="file" name="file_{{ name }}" accept="image/*">
+    {% elseif kind == 'images' %}
+      <label class="form-label">{{ f[1] }}</label>
+      <div class="d-flex flex-wrap gap-2 mb-2">{% for g in (val is iterable ? val : []) %}<label class="text-center"><img class="thumb-sm d-block" src="{{ url(g) }}" alt=""><input type="checkbox" name="remove_{{ name }}[]" value="{{ g }}"> حذف</label>{% endfor %}</div>
+      <input class="form-control" type="file" name="file_{{ name }}[]" accept="image/*" multiple>
+    {% else %}
+      <label class="form-label">{{ f[1] }}</label><input class="form-control" name="f[{{ name }}]" value="{{ val }}">
+    {% endif %}
+    </div>
+  {% endfor %}
+  <div><button class="btn btn-primary">حفظ</button></div>
+</form>
+{% endblock %}

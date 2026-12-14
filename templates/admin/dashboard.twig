@@ -1,0 +1,71 @@
+{% extends 'layouts/admin.twig' %}
+{% set newc = counts.new ?? 0 %}
+{% set sl = {'new': 'جديد', 'done': 'منجز', 'cancelled': 'ملغى'} %}
+{% block actions %}<a class="btn btn-primary" href="{{ url('/admin/items/new') }}">{{ icon('plus') }} إضافة {{ type.item }}</a>{% endblock %}
+{% block content %}
+<section class="a-hero">
+  <h2>{{ greeting }} 👋</h2>
+  <p>{% if newc > 0 %}لديك <b>{{ newc }}</b> {{ newc == 1 ? 'رسالة جديدة' : 'رسائل جديدة' }} بانتظار الرد. الرد السريع يرفع فرص إتمام الطلب.{% else %}لا توجد رسائل جديدة الآن. وقت مناسب لتحسين صفحات {{ type.items }} وصورها.{% endif %}</p>
+  <a class="btn" href="{{ url('/admin/inquiries' ~ (newc ? '?status=new')) }}">{{ icon('inbox') }} فتح الوارد</a>
+  <a class="btn ghost" href="{{ url('/') }}" target="_blank" rel="noopener">{{ icon('external') }} معاينة الموقع</a>
+</section>
+
+<div class="a-grid stats">
+  {% set tiles = [
+    {n: newc, l: 'رسائل جديدة', i: 'inbox', c: 'c1'},
+    {n: counts.done ?? 0, l: 'طلبات منجزة', i: 'check', c: 'c2'},
+    {n: itemsCount, l: type.items, i: 'box', c: 'c3'},
+    {n: seo.score, l: 'جاهزية محركات البحث', i: 'globe', c: 'c4', sfx: '%'}
+  ] %}
+  {% for t in tiles %}
+  <div class="a-card a-stat hov {{ t.c }}" style="--i:{{ loop.index0 }}"><span class="ico">{{ icon(t.i) }}</span><div><b data-count="{{ t.n }}" data-count-suffix="{{ t.sfx ?? '' }}">{{ t.n }}{{ t.sfx ?? '' }}</b><span class="l">{{ t.l }}</span></div></div>
+  {% endfor %}
+</div>
+
+<div class="a-grid two">
+  <section class="a-card" style="--i:4">
+    <h2>{{ icon('trend') }} الرسائل آخر 14 يومًا <small>الإجمالي {{ chartTotal }}</small></h2>
+    <div class="a-chart" role="img" aria-label="رسم بياني للرسائل اليومية">
+      {% for d in chart %}
+      <div class="col" style="--h:{{ d.n ? max(8, d.pct) : 4 }}%;--k:{{ loop.index0 }}"><div class="barwrap"><span class="v">{{ d.n }}</span><div class="bar{{ d.n ? '' : ' zero' }}"></div></div><small>{{ d.label }}</small></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="a-card" style="--i:5">
+    <h2>{{ icon('globe') }} جاهزية محركات البحث</h2>
+    <div class="a-health">
+      <div class="a-ring {{ seo.score >= 80 ? 'good' : (seo.score >= 50 ? 'mid' : 'low') }}" style="--v:{{ seo.score }}"><b>{{ seo.score }}<small>%</small></b></div>
+      <p>كلما اكتملت هذه النقاط ظهر موقعك بشكل أغنى في Google: صورة، سعر، ومعلومات الشركة.</p>
+    </div>
+    <ul class="a-checks">
+      {% for c in seo.checks %}
+      <li class="{{ c.ok ? 'ok' : 'no' }}" style="--k:{{ loop.index0 }}"><span class="dot">{{ icon(c.ok ? 'check' : 'alert') }}</span><div>{{ c.label }}{% if not c.ok %}<small>{{ c.hint }}{% if c.href %} · <a href="{{ url(c.href) }}">إصلاح</a>{% endif %}</small>{% endif %}</div></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="a-grid two">
+  <section class="a-card" style="--i:6">
+    <h2>{{ icon('inbox') }} آخر الرسائل <small><a href="{{ url('/admin/inquiries') }}">عرض الكل</a></small></h2>
+    {% if not latest %}
+      <div class="a-empty" style="padding:30px 10px"><div class="big">{{ icon('inbox') }}</div><p class="mb-0">لا توجد رسائل بعد. ستظهر هنا فور وصولها.</p></div>
+    {% else %}
+    <ul class="a-list">
+      {% for q in latest %}
+      <li style="--k:{{ loop.index0 }}"><span class="av">{{ q.name|slice(0,1) }}</span><div class="tx"><b>{{ q.name }}</b><small>{{ q.item_title ?: (q.phone ?: q.email) }}</small></div><span class="pill {{ q.status }}">{{ sl[q.status] ?? q.status }}</span><time>{{ ago(q.created_at) }}</time></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  <section class="a-card" style="--i:7">
+    <h2>{{ icon('plus') }} إجراءات سريعة</h2>
+    <div class="a-quick">
+      <a href="{{ url('/admin/items/new') }}">{{ icon('plus') }} إضافة {{ type.item }}</a>
+      <a href="{{ url('/admin/sections') }}">{{ icon('layout') }} أقسام الصفحة</a>
+      <a href="{{ url('/admin/settings') }}">{{ icon('sliders') }} الإعدادات</a>
+      <a href="{{ url('/sitemap.xml') }}" target="_blank" rel="noopener">{{ icon('map') }} خريطة الموقع</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

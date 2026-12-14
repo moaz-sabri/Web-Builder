@@ -1,0 +1,23 @@
+{% extends 'layouts/site.twig' %}
+{% set active = 'items' %}
+{% block title %}{{ type.items }} | {{ s.name }}{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:28px"><div class="container d-flex flex-column gap-4">
+  <div><h1 class="h2 mb-1">{{ type.items }}</h1><p class="muted mb-0">{{ t('items.search_subtitle') }}</p></div>
+  <form method="get" action="{{ url('/items') }}" class="d-flex flex-column gap-3">
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="{{ t('items.search_placeholder') }}" aria-label="{{ t('items.search_label') }}">
+    {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+  </form>
+  {% if categories %}
+  <div class="cat-chips" role="group" aria-label="{{ t('items.categories_label') }}">
+    <a class="{{ not cat ? 'on' }}" href="{{ url('/items') }}{{ q ? '?q=' ~ q|url_encode }}">{{ t('items.all') }}</a>
+    {% for c in categories %}<a class="{{ cat == c.id ? 'on' }}" href="{{ url('/items') }}?cat={{ c.id }}{{ q ? '&q=' ~ q|url_encode }}">{{ c.name }}</a>{% endfor %}
+  </div>
+  {% endif %}
+  {% if items %}
+  <div class="cols c4">{% for it in items %}{% include 'partials/item-card.twig' %}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><strong class="fs-5">{{ t('items.no_results') }}</strong><span class="muted">{{ t('items.no_results_hint') }}</span><a class="btn btn-primary" href="{{ url('/items') }}">{{ t('items.show_all') }}</a></div>
+  {% endif %}
+</div></section>
+{% endblock %}
