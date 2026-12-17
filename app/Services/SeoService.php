@@ -7,7 +7,7 @@ use App\Models\Item;
 
 /**
  * Search-engine layer: canonical/OG/Twitter meta and schema.org JSON-LD
- * (Organization/LocalBusiness, WebSite + sitelinks search, Product/Service + Offer, BreadcrumbList, ItemList, FAQPage).
+ * (Organization/LocalBusiness, WebSite + sitelinks search, Product/Service + Offer, BreadcrumbList, ItemList).
  * Pure functions over settings/items, so templates stay thin.
  */
 final class SeoService
@@ -224,17 +224,18 @@ final class SeoService
         ];
     }
 
-    /** FAQPage from the landing page's FAQ sections. */
-    public static function faq(array $sections): ?array
+    /** FAQPage from the page's FAQ blocks. */
+    public static function faq(array $blocks): ?array
     {
         $qa = [];
-        foreach ($sections as $sec) {
-            if (($sec['type'] ?? '') !== 'faq') {
+        foreach ($blocks as $block) {
+            if ($block['type'] !== 'faq') {
                 continue;
             }
-            foreach ($sec['data']['list'] ?? [] as $r) {
-                if (!empty($r[0]) && !empty($r[1])) {
-                    $qa[] = ['@type' => 'Question', 'name' => $r[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $r[1]]];
+            foreach (preg_split('/\R/u', $block['data']['list']) ?: [] as $line) {
+                [$question, $answer] = array_map('trim', explode('|', $line, 2)) + [1 => ''];
+                if ($question !== '' && $answer !== '') {
+                    $qa[] = ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]];
                 }
             }
         }

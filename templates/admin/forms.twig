@@ -1,0 +1,20 @@
+{% extends 'layouts/admin.twig' %}
+{% block content %}
+<form method="post" action="{{ url('/admin/forms') }}" class="a-card b-new">
+  {{ csrf_field() }}
+  <input class="form-control" name="name" placeholder="اسم الفورم، مثل: تواصل معنا" required maxlength="100" aria-label="اسم الفورم">
+  <button class="btn btn-primary">{{ icon('plus') }} فورم جديد</button>
+</form>
+{% for f in forms %}
+<article class="a-card b-row">
+  <a class="b-title" href="{{ url('/admin/forms/' ~ f.id) }}"><b>{{ f.name }}</b><small>{{ f.fields|length }} حقول</small></a>
+  {% if new[f.id] is defined %}<span class="pill new">{{ new[f.id] }} جديد</span>{% endif %}
+  <div class="b-tools">
+    <a class="btn btn-outline-primary" href="{{ url('/admin/forms/' ~ f.id) }}">{{ icon('edit') }} فتح</a>
+    <form method="post" action="{{ url('/admin/forms/' ~ f.id ~ '/delete') }}" data-confirm="حذف الفورم وكل ردوده؟">{{ csrf_field() }}<button class="btn btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+  </div>
+</article>
+{% else %}
+<p class="text-secondary">لا يوجد فورم بعد. أنشئ واحدًا ثم أضفه إلى صفحة ببلوك «فورم».</p>
+{% endfor %}
+{% endblock %}

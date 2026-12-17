@@ -1,0 +1,10 @@
+<form method="post" action="{{ url('/admin/pages/' ~ page.id) }}" class="vstack gap-3">
+  {{ csrf_field() }}
+  <label class="form-label mb-0">العنوان<input class="form-control" name="title" value="{{ page.title }}" required maxlength="200"></label>
+  <label class="form-label mb-0">الرابط<input class="form-control" name="slug" value="{{ page.slug }}" required maxlength="120" dir="ltr" pattern="[a-z0-9\-]+"></label>
+  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="published" value="1" id="pub" {{ page.status == 'published' ? 'checked' }} {{ page.is_home ? 'disabled' }}><label class="form-check-label" for="pub">منشورة</label></div>
+  <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="in_nav" value="1" id="in-nav" {{ page.in_nav ? 'checked' }}><label class="form-check-label" for="in-nav">تظهر في القائمة</label></div>
+  <label class="form-label mb-0">عنوان محركات البحث<input class="form-control" name="seo_title" value="{{ page.seo_title }}" maxlength="200"></label>
+  <label class="form-label mb-0">وصف محركات البحث<textarea class="form-control" name="seo_description" rows="2" maxlength="300">{{ page.seo_description }}</textarea></label>
+  <button class="btn btn-primary">حفظ الإعدادات</button>
+</form>

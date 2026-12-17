@@ -1,0 +1,48 @@
+{# Thumbnails render real blocks, so they stay outside the <form>: blocks may hold forms of their own. #}
+<form id="ed-add-form" method="post" action="{{ url('/admin/pages/' ~ page.id ~ '/blocks') }}" hidden>{{ csrf_field() }}<input type="hidden" name="after" value=""></form>
+<dialog class="ed-dialog" id="ed-add" aria-label="إضافة عنصر">
+  <header>
+    <button type="button" class="ed-btn" data-back hidden aria-label="رجوع">{{ icon('back') }}</button>
+    <h2>إضافة عنصر</h2>
+    <button type="button" class="ed-btn" data-close aria-label="إغلاق">{{ icon('x') }}</button>
+  </header>
+  <div data-home>
+    <h3>العناصر</h3>
+    <div class="ed-grid">
+      {% for key, def in types %}
+        {% if templates[key]|length > 1 %}
+        <button type="button" class="ed-tile" data-group="{{ key }}">{{ icon(def.icon) }}<span>{{ def.label }}</span></button>
+        {% else %}
+        <button class="ed-tile" form="ed-add-form" name="template" value="{{ key }}.0">{{ icon(def.icon) }}<span>{{ def.label }}</span></button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <h3>أقسام جاهزة</h3>
+    <button type="button" class="ed-tile wide" data-group="sections">{{ icon('layout') }}<span>اختر قسمًا جاهزًا</span></button>
+  </div>
+  {% for group, list in templates %}
+  {% if list|length > 1 %}
+  <div class="ed-templates" data-panel="{{ group }}" hidden>
+    <h3>{{ group == 'sections' ? 'أقسام جاهزة' : types[group].label }}</h3>
+    {% for key, tpl in list %}
+    <div class="ed-card">
+      <div class="ed-thumb" inert aria-hidden="true">
+        <div class="row g-3">
+          {% for b in tpl.blocks %}
+          <div class="{{ {'half': 'col-6', 'third': 'col-4'}[b.width] ?? 'col-12' }}">
+            {% if b.type in ['image', 'slider', 'gallery', 'form', 'contact'] or (b.type == 'items' and not sample) %}
+              <div class="ed-empty">{{ icon(types[b.type].icon) }}<b>{{ types[b.type].label }}</b></div>
+            {% else %}
+              {% include 'blocks/' ~ b.type ~ '.twig' with {d: b.data, form: null, items: sample, block_id: 0, page: page} %}
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="ed-pick" form="ed-add-form" name="template" value="{{ key }}"><span>{{ tpl.name }}</span></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endfor %}
+</dialog>

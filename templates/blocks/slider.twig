@@ -1,0 +1,5 @@
+{% if d.images %}
+<div class="b-slider" tabindex="0">
+  {% for path in d.images|split("\n") %}<img src="{{ url(path) }}" alt="{{ d.alt }}" loading="lazy">{% endfor %}
+</div>
+{% endif %}

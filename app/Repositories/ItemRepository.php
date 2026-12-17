@@ -56,10 +56,10 @@ final class ItemRepository
         return Item::query()->count();
     }
 
-    /** Removes every item and restarts the ids (demo seeding). */
+    /** Removes every item (demo seeding). MySQL refuses TRUNCATE on a referenced table. */
     public function clear(): void
     {
-        Item::query()->truncate();
+        Item::query()->delete();
     }
 
     /** Items joined with their category name (alias `category`). */

@@ -1,0 +1,56 @@
+{% extends 'layouts/site.twig' %}
+{# The public page itself, with editing tools on top: what you see is what visitors get. #}
+{% set editing = true %}
+{% set active = page.is_home ? 'home' : page.slug %}
+{% set base = '/admin/pages/' ~ page.id %}
+{% block title %}تعديل: {{ page.title }}{% endblock %}
+{% block content %}
+{% include 'partials/icons.twig' %}
+<div class="container section ed-page">
+  <div class="row g-4">
+    <div class="col-12 ed-top"><button type="button" class="ed-plus" data-add="0" aria-label="أضف عنصرًا في الأعلى">{{ icon('plus') }}</button></div>
+    {% for block in blocks %}
+    {% set def = types[block.type] %}
+    <div class="ed-block {{ {'half': 'col-12 col-md-6', 'third': 'col-12 col-md-4'}[block.width] ?? 'col-12' }}{{ block.visible ? '' : ' is-hidden' }}{{ panel.id|default(0) == block.id ? ' is-selected' }}" id="b{{ block.id }}">
+      <div class="ed-content" inert>
+        {% if (block.empty and block.type not in ['contact', 'items']) or (block.type == 'form' and not block.form) %}
+          <div class="ed-empty">{{ icon(def.icon) }}<b>{{ def.label }}</b><small>اضغط لتعبئته</small></div>
+        {% else %}
+          {% include 'blocks/' ~ block.type ~ '.twig' with {d: block.data, form: block.form ?? null, items: block.items ?? [], block_id: block.id, page: page} %}
+        {% endif %}
+      </div>
+      <button type="button" class="ed-cover" data-select aria-label="تحديد {{ def.label }}"></button>
+      <div class="ed-bar">
+        <span class="ed-name">{{ icon(def.icon) }} {{ def.label }}{{ block.visible ? '' : ' (مخفي)' }}</span>
+        <a class="ed-btn primary" href="{{ url('/admin/blocks/' ~ block.id) }}">{{ icon('edit') }} تعديل</a>
+        {% for dir, way in {'-1': ['up', 'أعلى'], '1': ['down', 'أسفل']} %}
+        <form method="post" action="{{ url('/admin/blocks/' ~ block.id ~ '/move') }}">{{ csrf_field() }}<input type="hidden" name="dir" value="{{ dir }}"><button class="ed-btn" aria-label="{{ way[1] }}" {{ (dir < 0 and loop.parent.loop.first) or (dir > 0 and loop.parent.loop.last) ? 'disabled' }}>{{ icon(way[0]) }}</button></form>
+        {% endfor %}
+        <form method="post" action="{{ url('/admin/blocks/' ~ block.id ~ '/duplicate') }}">{{ csrf_field() }}<button class="ed-btn" aria-label="نسخ">{{ icon('copy') }}</button></form>
+        <form method="post" action="{{ url('/admin/blocks/' ~ block.id ~ '/toggle') }}">{{ csrf_field() }}<button class="ed-btn" aria-label="{{ block.visible ? 'إخفاء' : 'إظهار' }}">{{ icon(block.visible ? 'eye' : 'eye-off') }}</button></form>
+        <form method="post" action="{{ url('/admin/blocks/' ~ block.id ~ '/delete') }}" data-confirm="حذف هذا العنصر؟">{{ csrf_field() }}<button class="ed-btn danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+      </div>
+      <button type="button" class="ed-plus ed-after" data-add="{{ block.id }}" aria-label="أضف عنصرًا بعد {{ def.label }}">{{ icon('plus') }}</button>
+    </div>
+    {% endfor %}
+    <div class="col-12"><button type="button" class="ed-new" data-add="">{{ icon('plus') }} أضف عنصرًا</button></div>
+  </div>
+</div>
+
+<nav class="ed-toolbar" aria-label="أدوات المحرر">
+  <a class="ed-btn" href="{{ url('/admin/pages') }}">{{ icon('back') }} الصفحات</a>
+  <span class="ed-title">{{ page.title }}{% if page.status != 'published' %} <small>مسودة</small>{% endif %}</span>
+  <a class="ed-btn" href="{{ url(base ~ '?panel=page') }}" aria-label="إعدادات الصفحة">{{ icon('sliders') }}</a>
+  <a class="ed-btn" href="{{ url(base ~ '/preview') }}" target="_blank" rel="noopener" aria-label="معاينة">{{ icon('external') }}</a>
+  <button type="button" class="ed-btn primary" data-add="">{{ icon('plus') }} إضافة</button>
+</nav>
+
+{% if panel %}
+<aside class="ed-panel" aria-label="الخصائص">
+  <header><h2>{{ panel == 'page' ? 'إعدادات الصفحة' : types[panel.type].label }}</h2><a class="ed-btn" href="{{ url(base) }}{{ panel == 'page' ? '' : '#b' ~ panel.id }}" aria-label="إغلاق">{{ icon('x') }}</a></header>
+  {% if panel == 'page' %}{% include 'admin/partials/page-form.twig' %}{% else %}{% include 'admin/partials/block-form.twig' with {block: panel, fields: types[panel.type].fields} %}{% endif %}
+</aside>
+{% endif %}
+
+{% include 'admin/partials/picker.twig' %}
+{% endblock %}

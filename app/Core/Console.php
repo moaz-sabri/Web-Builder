@@ -5,7 +5,7 @@ namespace App\Core;
 
 /**
  * php bin/console <command> [--key=value …]
- * Built in: db:install [--fresh], db:status, help.
+ * Built in: db:install [--fresh], db:upgrade [--dry], db:status, help.
  * Project commands: app/Config/commands.php returns ['name' => ['description', fn (array $opts): int]].
  */
 final class Console
@@ -40,6 +40,21 @@ final class Console
                 }
                 echo 'Installed ' . count($tables) . " table(s).\n";
                 return 0;
+            }],
+            'db:upgrade' => ['Add what database/schema.sql has and the database lacks, keeping the data (--dry only lists)', function (array $opts): int {
+                $result = Schema::upgrade(isset($opts['dry']));
+                foreach ($result['done'] as $sql) {
+                    echo (isset($opts['dry']) ? 'would run: ' : 'done: ') . strtok($sql, "\n") . "\n";
+                }
+                foreach ($result['failed'] as $line) {
+                    fwrite(STDERR, "failed: $line\n");
+                }
+                if (isset($opts['dry'])) {
+                    return 0;
+                }
+                $missing = Schema::missing();
+                echo $missing ? 'Still missing: ' . implode(', ', $missing) . "\n" : "Database matches database/schema.sql.\n";
+                return $missing || $result['failed'] ? 1 : 0;
             }],
             'db:status' => ['Compare the database with database/schema.sql', function (): int {
                 $missing = Schema::missing();

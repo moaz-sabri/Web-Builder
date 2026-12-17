@@ -4,83 +4,106 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Cache;
+use App\Core\Session;
+use App\Repositories\UserRepository;
 
-/** Single administrator. Credentials live in the settings table (keys starting with "_" are never exposed). */
+/**
+ * Single administrator. A session stays valid while it is used (IDLE_SECONDS) and while the
+ * password is unchanged: a new password signs out every other session.
+ */
 final class AuthService
 {
-    public function __construct(private SettingsService $settings = new SettingsService())
+    private const IDLE_SECONDS = 7200;
+    private const MAX_FAILS = 5;
+    private const LOCK_SECONDS = 900;
+
+    public function __construct(private UserRepository $users = new UserRepository())
     {
     }
 
     public function isSetUp(): bool
     {
-        return (bool) $this->settings->raw('_admin_hash');
+        return $this->users->admin() !== null;
     }
 
-    public function createAdmin(string $user, string $pass): void
+    public function createAdmin(string $username, string $password): void
     {
         if ($this->isSetUp()) {
             throw new \RuntimeException('تم إعداد المدير مسبقًا.');
         }
-        if (mb_strlen($user) < 3 || strlen($pass) < 8) {
-            throw new \RuntimeException('اسم المستخدم 3 أحرف على الأقل وكلمة المرور 8 أحرف على الأقل.');
+        if (mb_strlen($username) < 3 || mb_strlen($username) > 60) {
+            throw new \RuntimeException('اسم المستخدم من 3 إلى 60 حرفًا.');
         }
-        $this->settings->setRaw('_admin_user', $user);
-        $this->settings->setRaw('_admin_hash', password_hash($pass, PASSWORD_DEFAULT));
+        $this->users->create($username, $this->hash($password));
     }
 
     public function changePassword(string $current, string $new): void
     {
-        if (!$this->verify((string) $this->settings->raw('_admin_user'), $current)) {
+        $user = $this->users->admin();
+        if (!$user || !password_verify($current, (string) $user['password_hash'])) {
             throw new \RuntimeException('كلمة المرور الحالية غير صحيحة.');
         }
-        if (strlen($new) < 8) {
-            throw new \RuntimeException('كلمة المرور الجديدة 8 أحرف على الأقل.');
-        }
-        $this->settings->setRaw('_admin_hash', password_hash($new, PASSWORD_DEFAULT));
+        $hash = $this->hash($new);
+        $this->users->setPassword((int) $user['id'], $hash);
+        $_SESSION['auth'] = $this->fingerprint($hash);
     }
 
-    public function verify(string $user, string $pass): bool
+    /** Server-side recovery (console only): sets a random password and returns it with the username. */
+    public function resetPassword(): array
     {
-        $hash = (string) $this->settings->raw('_admin_hash');
-        $ok = $hash !== '' && password_verify($pass, $hash);
-        return $ok && hash_equals((string) $this->settings->raw('_admin_user'), $user);
+        $user = $this->users->admin() ?? throw new \RuntimeException('لا يوجد مدير بعد.');
+        $password = bin2hex(random_bytes(8));
+        $this->users->setPassword((int) $user['id'], $this->hash($password));
+        return ['user' => (string) $user['username'], 'password' => $password];
     }
 
-    public function attempt(string $user, string $pass): bool
+    public function attempt(string $username, string $password, string $ip): bool
     {
-        $ipKey = 'login:' . ($_SERVER['REMOTE_ADDR'] ?? '');
-        if (Cache::count($ipKey) >= 10) {   // per-IP limit that survives new sessions (needs Redis)
-            throw new \RuntimeException('محاولات كثيرة من هذا العنوان. حاول بعد 15 دقيقة.');
+        $key = 'login:' . $ip;
+        if (Cache::count($key) >= self::MAX_FAILS) {
+            throw new \RuntimeException('محاولات كثيرة. حاول بعد 15 دقيقة.');
         }
-        $fails = $_SESSION['login_fails'] ?? 0;
-        $until = $_SESSION['login_lock'] ?? 0;
-        if ($until > time()) {
-            throw new \RuntimeException('محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.');
-        }
-        if ($this->verify($user, $pass)) {
-            session_regenerate_id(true);
-            $_SESSION = ['admin' => true, 'csrf' => bin2hex(random_bytes(16))];
+        $user = $this->users->admin();
+        if ($user && password_verify($password, (string) $user['password_hash']) && hash_equals((string) $user['username'], $username)) {
+            Cache::clearHits($key);
+            Session::regenerate();
+            $_SESSION = ['auth' => $this->fingerprint((string) $user['password_hash']), 'seen' => time()];
             return true;
         }
-        Cache::hit($ipKey, 900);
-        $_SESSION['login_fails'] = ++$fails;
-        if ($fails >= 5) {
-            $_SESSION['login_lock'] = time() + 60;
-            $_SESSION['login_fails'] = 0;
-        }
+        Cache::hit($key, self::LOCK_SECONDS);
         usleep(400000);
         return false;
     }
 
-    public static function check(): bool
+    public function check(): bool
     {
-        return !empty($_SESSION['admin']);
+        $user = isset($_SESSION['auth']) ? $this->users->admin() : null;
+        if (!$user
+            || time() - (int) ($_SESSION['seen'] ?? 0) > self::IDLE_SECONDS
+            || !hash_equals($this->fingerprint((string) $user['password_hash']), (string) $_SESSION['auth'])) {
+            unset($_SESSION['auth']);
+            return false;
+        }
+        $_SESSION['seen'] = time();
+        return true;
     }
 
     public function logout(): void
     {
-        $_SESSION = [];
-        session_destroy();
+        Session::destroy();
+    }
+
+    private function hash(string $password): string
+    {
+        // bcrypt ignores everything after 72 bytes.
+        if (strlen($password) < 8 || strlen($password) > 72) {
+            throw new \RuntimeException('كلمة المرور 8 أحرف على الأقل (وبحد أقصى 72 بايت).');
+        }
+        return password_hash($password, PASSWORD_DEFAULT);
+    }
+
+    private function fingerprint(string $hash): string
+    {
+        return hash('sha256', $hash);
     }
 }

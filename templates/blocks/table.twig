@@ -1,0 +1,11 @@
+{% set rows = d.rows|rows %}
+{% if rows %}
+<div class="table-responsive">
+  <table class="table table-bordered mb-0">
+    {% for row in rows %}
+    {% set head = loop.first and d.header == 'yes' %}
+    <tr>{% for cell in row %}<{{ head ? 'th scope="col"'|raw : 'td' }}>{{ cell }}</{{ head ? 'th' : 'td' }}>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}

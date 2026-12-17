@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use App\Core\{Database, Env, Lang, Session, View};
-use App\Repositories\InquiryRepository;
-use App\Services\{SeoService, SettingsService};
+use App\Repositories\{FormRepository, InquiryRepository};
+use App\Services\{PageService, SeoService, SettingsService};
 use Twig\Environment;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 // Our helpers first: they win over Illuminate's e()/env() (which need extra packages).
@@ -27,6 +28,7 @@ View::share(function (): array {
     return [
         's' => $s,
         'type' => $settings->siteType(),
+        'nav_pages' => (new PageService())->navigation(),
         'csrf' => Session::csrf(),
         'seo' => SeoService::page(),
     ];
@@ -39,12 +41,17 @@ View::extend(function (Environment $twig): void {
         $h = ltrim($hex, '#');
         return preg_match('/^[0-9a-f]{6}$/i', $h) ? implode(',', array_map('hexdec', str_split($h, 2))) : '13,110,253';
     }));
-    $twig->addFunction(new TwigFunction('lines_text', fn (array $rows): string => implode("\n", array_map(fn ($r) => implode(' | ', (array) $r), $rows))));
     $twig->addFunction(new TwigFunction('digits', fn (string $s): string => preg_replace('/\D/', '', $s) ?? ''));
     $twig->addFunction(new TwigFunction('json_ld', fn (array $g): string => SeoService::jsonLd($g), $html));
     $twig->addFunction(new TwigFunction('specs', fn (?string $raw): array => SeoService::specs($raw)));
     $twig->addFunction(new TwigFunction('availability_label', fn (?string $k): string => SeoService::AVAILABILITY_LABELS[$k ?? 'in_stock'] ?? ''));
     $twig->addFunction(new TwigFunction('icon', fn (string $n, string $c = ''): string => '<svg class="ic ' . e($c) . '" aria-hidden="true"><use href="#i-' . e($n) . '"/></svg>', $html));
+    // "a | b" per line, as typed in list and table blocks; every row is padded to $columns cells.
+    $twig->addFilter(new TwigFilter('rows', fn (string $text, int $columns = 1): array => array_map(
+        fn (string $line): array => array_pad(array_map('trim', explode('|', $line)), $columns, ''),
+        array_values(array_filter(array_map('trim', preg_split('/\R/u', $text) ?: []), 'strlen')),
+    )));
+    $twig->addFunction(new TwigFunction('form_new', fn (): int => array_sum((new FormRepository())->newCounts())));
     $twig->addFunction(new TwigFunction('inq_counts', fn (): array => (new InquiryRepository())->countByStatus()));
     $twig->addFunction(new TwigFunction('ago', function (?string $dt): string {
         $t = $dt ? strtotime($dt) : false;

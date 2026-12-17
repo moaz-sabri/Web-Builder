@@ -8,42 +8,60 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Repositories\CategoryRepository;
-use App\Models\Section;
 use App\Repositories\ItemRepository;
 use App\Services\InquiryService;
-use App\Services\SectionService;
+use App\Services\FormService;
+use App\Services\PageService;
+use App\Services\QrService;
 use App\Services\SeoService;
 
 final class SiteController extends BaseController
 {
     public function home(Request $r): Response
     {
-        $sections = Cache::remember('home', 600, function (): array {
-            $items = new ItemRepository();
-            return array_map(function (Section $sec) use ($items) {
-                if ($sec['type'] === 'items') {
-                    $sec['items'] = $items->list(true, null, ($sec['data']['source'] ?? 'all') === 'featured', (int) ($sec['data']['limit'] ?? 6));
-                }
-                return $sec;
-            }, (new SectionService())->visible());
-        });
+        $view = Cache::remember('page:/', 600, fn () => (new PageService())->home());
         $s = $this->settings->all();
-        $graph = [SeoService::website($s)];
-        foreach ($sections as $sec) {
-            if ($sec['type'] === 'items' && !empty($sec['items'])) {
-                $graph[] = SeoService::itemList($sec['items'], $this->settings->siteType()['items']);
-                break;
+        $image = $view ? $this->firstImage($view['blocks']) : null;
+        return $this->render('pages/page', [
+            'page' => $view['page'] ?? null,
+            'blocks' => $view['blocks'] ?? [],
+            'title' => $s['name'],
+            'seo' => SeoService::page(['path' => '/', 'graph' => array_values(array_filter([SeoService::website($s), SeoService::faq($view['blocks'] ?? [])])), 'image' => $image]),
+        ]);
+    }
+
+    public function page(Request $r, string $slug): Response
+    {
+        $view = (new PageService())->bySlug($slug);
+        if (!$view) {
+            return $this->render('pages/404', ['seo' => SeoService::noindex()], 404);
+        }
+        if ($view['page']['is_home']) {
+            return Response::redirect('/');
+        }
+        $s = $this->settings->all();
+        $page = $view['page'];
+        $text = implode(' ', array_column(array_column($view['blocks'], 'data'), 'body'));
+        return $this->render('pages/page', $view + [
+            'title' => $page['title'],
+            'seo' => SeoService::page([
+                'title' => ($page['seo_title'] ?: $page['title']) . ' | ' . $s['name'],
+                'description' => $page['seo_description'] ?: (SeoService::excerpt($text) ?: $s['meta_description']),
+                'path' => '/' . $page['slug'],
+                'graph' => array_values(array_filter([SeoService::faq($view['blocks'])])),
+                'image' => $this->firstImage($view['blocks']),
+            ]),
+        ]);
+    }
+
+    private function firstImage(array $blocks): ?string
+    {
+        foreach ($blocks as $block) {
+            if ($block['type'] === 'image' && $block['data']['src'] !== '') {
+                return $block['data']['src'];
             }
         }
-        if ($faq = SeoService::faq($sections)) {
-            $graph[] = $faq;
-        }
-        $hero = array_values(array_filter($sections, fn ($x) => $x['type'] === 'hero'))[0]['data']['image'] ?? '';
-        return $this->render('pages/home', [
-            'sections' => $sections,
-            'title' => $s['name'],
-            'seo' => SeoService::page(['path' => '/', 'graph' => $graph, 'image' => $hero ?: null]),
-        ]);
+        return null;
     }
 
     public function items(Request $r): Response
@@ -51,8 +69,11 @@ final class SiteController extends BaseController
         $cat = (int) $r->input('cat', 0);
         $q = $r->str('q', 80);
         $label = $this->settings->siteType()['items'];
-        $items = Cache::remember("items:$cat:" . md5($q), 300, fn () => (new ItemRepository())->list(true, $cat ?: null, false, null, $q));
         $categories = Cache::remember('categories', 600, fn () => (new CategoryRepository())->all());
+        $load = fn () => (new ItemRepository())->list(true, $cat ?: null, false, null, $q);
+        // Visitors choose q and cat: caching every value would let them fill the disk.
+        $known = $q === '' && ($cat === 0 || in_array($cat, array_map('intval', array_column($categories, 'id')), true));
+        $items = $known ? Cache::remember("items:$cat", 300, $load) : array_map(fn ($item) => $item->toArray(), $load());
         $name = $this->settings->get('name');
 
         $seo = SeoService::page([
@@ -97,7 +118,7 @@ final class SiteController extends BaseController
 
     public function robots(Request $r): Response
     {
-        $body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /inquire\nDisallow: /items?q=\n\nSitemap: " . SeoService::abs('/sitemap.xml') . "\n";
+        $body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /inquire\nDisallow: /track/\nDisallow: /items?q=\n\nSitemap: " . SeoService::abs('/sitemap.xml') . "\n";
         return new Response($body, 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'public, max-age=3600']);
     }
 
@@ -108,6 +129,9 @@ final class SiteController extends BaseController
         $xml = Cache::remember('sitemap', 600, function () use ($x): string {
             $rows = [['loc' => SeoService::abs('/'), 'last' => null, 'img' => null, 'title' => null],
                      ['loc' => SeoService::abs('/items'), 'last' => null, 'img' => null, 'title' => null]];
+            foreach ((new PageService())->listed() as $p) {
+                $rows[] = ['loc' => SeoService::abs('/' . $p['slug']), 'last' => null, 'img' => null, 'title' => null];
+            }
             foreach ((new ItemRepository())->list(true) as $it) {
                 $rows[] = ['loc' => SeoService::abs('/items/' . $it['id']), 'last' => substr((string) $it['created_at'], 0, 10),
                            'img' => $it['image'] ?: null, 'title' => $it['title']];
@@ -128,24 +152,76 @@ final class SiteController extends BaseController
         return new Response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8', 'Cache-Control' => 'public, max-age=600']);
     }
 
+    /** A submission of a form block. Only forms placed on a published page accept answers. */
+    public function form(Request $r, string $id): Response
+    {
+        $target = (new PageService())->formBlock((int) $id);
+        if (!$target) {
+            return $this->render('pages/404', ['seo' => SeoService::noindex()], 404);
+        }
+        [$path, $form] = $target;
+        if (!Session::csrfValid($r)) {
+            return $this->back($path, 'انتهت الجلسة، أعد المحاولة.', 'danger');
+        }
+        try {
+            (new FormService())->submit($form, $r);
+        } catch (\RuntimeException $e) {
+            return $this->back($path, $e->getMessage(), 'danger');
+        }
+        return $this->back($path, 'تم الإرسال، شكرًا لك.');
+    }
+
+    /** An order for one catalog item or one order block, or a message from a contact block. */
     public function inquire(Request $r): Response
     {
-        $kind = $this->settings->siteType()['inquiry'];
+        $type = $this->settings->siteType();
+        $order = $type['inquiry'] === 'booking' ? 'booking' : 'order';
+        $kind = $type['inquiry'];
+        $subject = null;
         $itemId = (int) $r->input('item_id', 0) ?: null;
-        $back = $itemId ? '/items/' . $itemId : '/#contact';
+        $blockId = (int) $r->input('block_id', 0) ?: null;
+        $page = $r->str('page', 120);   // the page holding the form
+        $back = preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $page) ? '/' . $page : '/';
+        if ($itemId) {
+            $item = (new ItemRepository())->find($itemId);
+            if (!$item || !$item['active']) {
+                return $this->render('pages/404', ['seo' => SeoService::noindex()], 404);
+            }
+            $back = '/items/' . $itemId;
+            $subject = (string) $item['title'];
+            $kind = $item['orderable'] && $item['availability'] !== 'out_of_stock' ? $order : 'message';
+        } elseif ($blockId) {
+            $target = (new PageService())->orderBlock($blockId);
+            if (!$target) {
+                return $this->render('pages/404', ['seo' => SeoService::noindex()], 404);
+            }
+            [$back, $subject] = $target;
+            $kind = $order;
+        }
         if (!Session::csrfValid($r)) {
             return $this->back($back, 'انتهت الجلسة، أعد المحاولة.', 'danger');
         }
         try {
-            (new InquiryService())->submit($r, $kind, $itemId);
+            $code = (new InquiryService())->submit($r, $kind, $itemId, $subject);
         } catch (\RuntimeException $e) {
             return $this->back($back, $e->getMessage(), 'danger');
         }
-        return $this->back($back, match ($kind) {
-            'booking' => 'تم استلام طلب الحجز، سنؤكد معك قريبًا.',
-            'order' => 'تم استلام طلبك، سنتواصل معك قريبًا.',
-            default => 'تم إرسال رسالتك، شكرًا لتواصلك.',
-        });
+        if ($code !== null) {
+            return $this->back('/track/' . $code, $kind === 'booking' ? 'تم استلام طلب الحجز، سنؤكد معك قريبًا.' : 'تم استلام طلبك، سنتواصل معك قريبًا.');
+        }
+        return $this->back($back, 'تم إرسال رسالتك، شكرًا لتواصلك.');
+    }
+
+    /** The customer's page for one order, reached only with its code. */
+    public function track(Request $r, string $code): Response
+    {
+        $order = (new InquiryService())->track($code);
+        if (!$order) {
+            return $this->render('pages/404', ['seo' => SeoService::noindex()], 404);
+        }
+        $link = SeoService::abs('/track/' . $code);
+        $res = $this->render('pages/track', ['order' => $order, 'link' => $link, 'qr' => (new QrService())->svg($link), 'seo' => SeoService::noindex()]);
+        return $res->withHeader('Cache-Control', 'no-store');
     }
 
     /** PWA web app manifest, built from live site settings (name / colors / language). */

@@ -11,7 +11,7 @@ php -S 127.0.0.1:8001 -t public public/index.php
 
 ## 2. الإعداد الأول
 
-افتح `/admin/setup`، أو من الطرفية:
+افتح `/admin/setup` واكتب الرمز الذي يطبعه `php bin/console setup-token`، أو من الطرفية:
 
 ```bash
 php bin/console install --type=shop --name="متجري" --user=admin --pass='كلمة-مرور-قوية'
@@ -48,8 +48,8 @@ npm run package      # ينتج release/*.zip
 
 ## 5. التحديث
 
-خذ نسخة احتياطية من القاعدة و `.env` و `public/uploads/`، ثم فك الـ zip الجديد فوق القديم.
-ملف `database/schema.sql` لا يرحّل البيانات تلقائياً: إذا تغيّر، اقرأ ملاحظات الإصدار قبل التحديث.
+خذ نسخة احتياطية من القاعدة و `.env` و `public/uploads/`، ثم فك الـ zip الجديد فوق القديم وشغّل `php bin/console db:upgrade`
+(يضيف الناقص إلى القاعدة ولا يحذف شيئًا).
 
 ## 6. الاختبارات
 

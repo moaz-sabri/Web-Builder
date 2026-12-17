@@ -20,7 +20,7 @@ final class SettingsService
         if (self::$cache === null) {
             self::$cache = Cache::remember('settings', 3600, function (): array {
                 $defaults = require base_path('app/Config/settings.php');
-                return array_merge($defaults, array_filter($this->repo->all(), fn ($k) => !str_starts_with($k, '_'), ARRAY_FILTER_USE_KEY));
+                return array_merge($defaults, $this->repo->all());
             });
         }
         return self::$cache;
@@ -64,16 +64,6 @@ final class SettingsService
         }
         self::$cache = null;
         Cache::flush();
-    }
-
-    public function raw(string $key): ?string
-    {
-        return $this->repo->all()[$key] ?? null;
-    }
-
-    public function setRaw(string $key, string $v): void
-    {
-        $this->repo->set($key, $v);
     }
 
     public function siteType(): array

@@ -5,3 +5,14 @@
 @import "theme";
 @import "site";
 @import "motion";
+@import "editor";
+.order-box > summary { list-style: none; &::-webkit-details-marker { display: none; } }
+// Order tracking: the four steps and the note for the customer.
+.track-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; text-align: start;
+  li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--bs-border-color); border-radius: 14px; color: var(--bs-secondary-color); }
+  span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bs-secondary-bg); font-weight: 800; font-size: .85rem; }
+  .done { color: var(--bs-body-color); }
+  .now { border: 2px solid var(--bs-primary); color: var(--bs-body-color); font-weight: 800; }
+  .done span, .now span { background: var(--bs-primary); color: #fff; } }
+.track-note { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--bs-primary) 10%, transparent); text-align: start;
+  &.danger { background: color-mix(in srgb, #e5484d 14%, transparent); } }

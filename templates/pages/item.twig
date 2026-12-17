@@ -10,6 +10,9 @@
       <div class="d-flex flex-wrap gap-2">{% if item.category %}<span class="chip">{{ item.category }}</span>{% endif %}{% if item.featured %}<span class="chip chip-on">{{ t('items.featured') }}</span>{% endif %}</div>
       <h1 class="mb-0" style="font-size:clamp(1.8rem,4vw,2.6rem)">{{ item.title }}</h1>
       {% if type.prices and item.price is not null %}<div class="price big">{{ money(item.price, s.currency) }}</div>{% endif %}
+      {% set orderable = item.orderable and item.availability != 'out_of_stock' %}
+      {% set kind = orderable ? (type.inquiry == 'booking' ? 'booking' : 'order') : 'message' %}
+      {% if orderable %}<div><a class="btn btn-primary btn-lg" href="#order">{{ type.inquiry == 'booking' ? type.cta : t('order.button') }}</a></div>{% endif %}
       {% if type.schema == 'Product' %}<div class="d-flex flex-wrap gap-2">
         <span class="chip{{ item.availability == 'in_stock' ? ' chip-on' }}">{{ availability_label(item.availability) }}</span>
         {% if item.brand %}<span class="chip">{{ item.brand }}</span>{% endif %}
@@ -21,8 +24,8 @@
         <table class="table table-borderless mb-0"><tbody>{% for r in rows %}<tr><th scope="row" class="fw-semibold" style="width:40%">{{ r[0] }}</th><td>{{ r[1] }}</td></tr>{% endfor %}</tbody></table>
       </div>{% endif %}
       {% if item.link %}<a class="fw-bold" rel="noopener" target="_blank" href="{{ item.link }}">{{ t('items.external_link') }} ↗</a>{% endif %}
-      <div class="form-card surface surface-lg">
-        <h2 class="h4 mb-3">{{ type.inquiry == 'message' ? t('items.inquire_about') : type.cta }}</h2>
+      <div class="form-card surface surface-lg" id="order">
+        <h2 class="h4 mb-3">{{ kind == 'message' ? t('items.inquire_about') : (kind == 'booking' ? type.cta : t('order.button')) }}</h2>
         {% include 'partials/inquiry-form.twig' %}
         <p class="muted small mt-3 mb-0">{{ t('items.no_account_note') }}</p>
       </div>

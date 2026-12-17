@@ -7,12 +7,12 @@ use App\Repositories\InquiryRepository;
 use App\Core\Cache;
 use App\Repositories\CategoryRepository;
 use App\Repositories\ItemRepository;
-use App\Repositories\SectionRepository;
+use App\Repositories\PageRepository;
 
 /**
  * Fictional end-to-end demo ("واحة الخشب للأثاث"): company profile, categories, products with
- * images/brand/SKU/specs/availability, and landing sections. Used to test SEO + rich results.
- * Replaces existing items, categories and sections. `php bin/console seed-demo`.
+ * images/brand/SKU/specs/availability, and pages. Used to test SEO + rich results.
+ * Replaces existing items, categories and pages. `php bin/console seed-demo`.
  */
 final class DemoSeeder
 {
@@ -26,15 +26,14 @@ final class DemoSeeder
             $auth->createAdmin($user, $pass);
         }
         $this->settings();
-        // ids restart at 1 so URLs are predictable
         (new InquiryRepository())->clear();
         (new ItemRepository())->clear();
         (new CategoryRepository())->clear();
-        (new SectionRepository())->clear();
+        (new PageRepository())->clear();
         $imgs = $this->copyImages();
         $cats = $this->categories();
         $this->items($cats, $imgs);
-        $this->sections($imgs);
+        $this->pages($imgs);
         $this->inquiries();
         Cache::flush();
     }
@@ -116,8 +115,8 @@ final class DemoSeeder
         $pos = 0;
         foreach ($rows as [$title, $c, $i, $price, $sku, $av, $feat, $brand, $desc, $specs]) {
             $repo->save(null, [
-                'title' => $title, 'description' => $desc, 'price' => $price, 'category_id' => $cat[$c], 'image' => $img[$i] ?? null,
-                'link' => null, 'featured' => $feat, 'active' => 1, 'position' => ++$pos,
+                'id' => ++$pos, 'title' => $title, 'description' => $desc, 'price' => $price, 'category_id' => $cat[$c], 'image' => $img[$i] ?? null,
+                'link' => null, 'featured' => $feat, 'active' => 1, 'position' => $pos,
                 'brand' => $brand, 'sku' => $sku, 'availability' => $av, 'specs' => $specs,
             ]);
         }
@@ -128,53 +127,47 @@ final class DemoSeeder
     {
         $repo = new \App\Repositories\InquiryRepository();
         $rows = [
-            ['ليلى القحطاني', 1, 1, 'new', 0, 'أحتاج التوصيل إلى جدة، هل يتوفر باللون الأخضر؟'],
-            ['عبدالله الحربي', 2, 1, 'new', 0, ''],
-            ['نورة السبيعي', 3, 2, 'new', 1, 'نحتاج كرسيين لمكتب الشركة، هل يوجد خصم كمية؟'],
-            ['فيصل العتيبي', 4, 1, 'done', 2, ''],
-            ['مها الدوسري', 1, 1, 'done', 3, 'تم الاتفاق على موعد التركيب.'],
-            ['سلطان الشمري', 5, 2, 'done', 5, ''],
-            ['هند الغامدي', 8, 1, 'cancelled', 6, 'غيّرت رأيي، شكرًا.'],
-            ['ماجد الزهراني', 2, 1, 'done', 7, ''],
-            ['ريم المطيري', 4, 1, 'done', 9, ''],
-            ['خالد البقمي', 3, 3, 'done', 9, 'نريد 3 كراسي للمكتب.'],
-            ['أمل الشهري', 5, 1, 'done', 11, ''],
-            ['بدر السلمي', 1, 1, 'done', 12, ''],
+            ['ليلى القحطاني', 1, 'new', 0, 'أحتاج التوصيل إلى جدة، هل يتوفر باللون الأخضر؟'],
+            ['عبدالله الحربي', 2, 'new', 0, ''],
+            ['نورة السبيعي', 3, 'new', 1, 'نحتاج كرسيين لمكتب الشركة، هل يوجد خصم كمية؟'],
+            ['فيصل العتيبي', 4, 'done', 2, ''],
+            ['مها الدوسري', 1, 'done', 3, 'تم الاتفاق على موعد التركيب.'],
+            ['سلطان الشمري', 5, 'done', 5, ''],
+            ['هند الغامدي', 8, 'cancelled', 6, 'غيّرت رأيي، شكرًا.'],
+            ['ماجد الزهراني', 2, 'done', 7, ''],
+            ['ريم المطيري', 4, 'done', 9, ''],
+            ['خالد البقمي', 3, 'done', 9, 'نريد 3 كراسي للمكتب.'],
+            ['أمل الشهري', 5, 'done', 11, ''],
+            ['بدر السلمي', 1, 'done', 12, ''],
         ];
-        foreach ($rows as $i => [$name, $item, $qty, $st, $daysAgo, $msg]) {
+        foreach ($rows as $i => [$name, $item, $st, $daysAgo, $msg]) {
             $repo->create([
                 'kind' => 'order', 'item_id' => $item, 'name' => $name, 'phone' => '+96650' . str_pad((string) (1000000 + $i * 37119), 7, '0'),
-                'quantity' => $qty, 'message' => $msg ?: null, 'status' => $st,
+                'message' => $msg ?: null, 'status' => $st, 'code' => bin2hex(random_bytes(10)),
                 'created_at' => date('Y-m-d H:i:s', time() - $daysAgo * 86400 - ($i * 4100) % 40000),
             ]);
         }
     }
 
-    private function sections(array $img): void
+    private function pages(array $img): void
     {
-        $repo = new SectionRepository();
-        $repo->create('hero', 'الغلاف', [
-            'headline' => 'أثاث خشبي يدوم لأجيال',
-            'subheadline' => "تصاميم عصرية بخامات طبيعية، مصنوعة بعناية وتصلك مركّبة حتى باب بيتك.\nضمان حتى سنتين على جميع المنتجات.",
-            'image' => $img['hero'] ?? '', 'layout' => 'split', 'cta_label' => 'تصفّح المنتجات', 'cta_url' => '',
+        $pages = new PageService();
+        $blocks = new BlockService();
+
+        $home = $pages->create('الرئيسية', 'home', published: true, home: true);
+        $blocks->add($home, 'hero', [
+            'headline' => 'أثاث خشبي يدوم لأجيال', 'subheadline' => 'تصاميم عصرية بخامات طبيعية، مصنوعة بعناية وتصلك مركّبة حتى باب بيتك.',
+            'image' => $img['hero'] ?? '', 'layout' => 'split', 'cta_label' => 'تصفّح المنتجات',
         ]);
-        $repo->create('features', 'لماذا واحة الخشب؟', [
-            'intro' => 'نصنع كل قطعة بحيث تبقى جميلة ومتينة لسنوات طويلة.',
-            'list' => [
-                ['🪵', 'خشب طبيعي', 'نختار الأخشاب المجففة ونتجنب الخامات الرخيصة سريعة التلف.'],
-                ['🚚', 'توصيل وتركيب', 'فريقنا يوصل ويركّب الأثاث داخل المنزل دون تكلفة إضافية في المدن الرئيسية.'],
-                ['🛡️', 'ضمان حتى سنتين', 'نصلح أو نستبدل أي عيب تصنيع خلال فترة الضمان.'],
-            ],
-        ]);
-        $repo->create('items', 'منتجاتنا', ['intro' => 'مختارات من أكثر القطع طلبًا هذا الموسم.', 'source' => 'all', 'limit' => 8]);
-        $repo->create('faq', 'أسئلة شائعة', [
-            'list' => [
-                ['كم تستغرق مدة التوصيل؟', 'من 3 إلى 7 أيام عمل للمنتجات المتوفرة داخل الرياض، وحتى 14 يومًا للمدن الأخرى.'],
-                ['هل التركيب مشمول في السعر؟', 'نعم، التركيب مجاني للكنب والطاولات والمكاتب داخل المدن الرئيسية.'],
-                ['هل يمكنني إرجاع المنتج؟', 'يمكنك الإرجاع خلال 14 يومًا من الاستلام إذا كان المنتج بحالته الأصلية، وتُستثنى الطلبات الخاصة.'],
-                ['ما مدة الضمان؟', 'من سنة إلى 3 سنوات حسب المنتج، وتجدها في جدول المواصفات في صفحة كل منتج.'],
-            ],
-        ]);
-        $repo->create('contact', 'تواصل معنا', ['intro' => 'اطلب الآن أو اسأل عن أي منتج وسنرد عليك في نفس اليوم.', 'show_form' => '1']);
+        $blocks->add($home, 'stats', ['list' => "12+ | سنة خبرة\n850 | بيت مؤثث\n2 | سنتا ضمان"]);
+        $blocks->add($home, 'features', ['title' => 'لماذا نحن', 'list' => "🌳 | خشب طبيعي | خامات مختارة بعناية.\n🚚 | توصيل وتركيب | حتى باب بيتك.\n🛡️ | ضمان | حتى سنتين."]);
+        $blocks->add($home, 'items', ['title' => 'أحدث المنتجات', 'source' => 'featured', 'limit' => '6']);
+        $blocks->add($home, 'faq', ['title' => 'أسئلة شائعة', 'list' => "هل التوصيل مجاني؟ | داخل المدينة نعم.\nهل يمكن تفصيل مقاس خاص؟ | نعم، أرسل لنا المقاس."]);
+        $blocks->add($home, 'contact', ['title' => 'تواصل معنا', 'intro' => 'نرد خلال يوم عمل.', 'show_form' => '1']);
+
+        $about = $pages->create('من نحن', 'about', published: true, inNav: true);
+        $blocks->add($about, 'heading', ['text' => 'لماذا واحة الخشب؟', 'level' => 'h1']);
+        $blocks->add($about, 'text', ['body' => 'نصنع كل قطعة بحيث تبقى جميلة ومتينة لسنوات طويلة.']);
+        $blocks->add($about, 'table', ['rows' => "الخدمة | المدة\nالتوصيل | 3–5 أيام\nالتركيب | في نفس اليوم"]);
     }
 }

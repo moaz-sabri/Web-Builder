@@ -19,3 +19,4 @@ public/uploads/*
 !public/uploads/.htaccess
 storage/*/*
 !storage/*/.gitkeep
+storage/setup-token.txt

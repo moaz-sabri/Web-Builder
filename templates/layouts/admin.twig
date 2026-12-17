@@ -1,8 +1,9 @@
 {% set inq = inq_counts() %}
+{% set forms_new = form_new() %}
 {% set nav = [
-  ['المحتوى', [['/admin', 'home', 'الرئيسية'], ['/admin/sections', 'layout', 'أقسام الصفحة'], ['/admin/items', 'box', type.items], ['/admin/categories', 'tag', 'التصنيفات']]],
-  ['التواصل', [['/admin/inquiries', 'inbox', {'booking': 'الحجوزات', 'order': 'الطلبات', 'message': 'الرسائل'}[type.inquiry]]]],
-  ['النظام', [['/admin/settings', 'sliders', 'الإعدادات'], ['/admin/help', 'book', 'دليل الاستخدام']]]
+  ['المحتوى', [['/admin', 'home', 'الرئيسية'], ['/admin/pages', 'layout', 'الصفحات'], ['/admin/items', 'box', type.items], ['/admin/categories', 'tag', 'التصنيفات']]],
+  ['التواصل', [['/admin/forms', 'edit', 'الفورمات'], ['/admin/inquiries', 'inbox', 'الطلبات']]],
+  ['النظام', [['/admin/settings', 'sliders', 'الإعدادات'], ['/admin/transfer', 'external', 'نقل الموقع'], ['/admin/help', 'book', 'دليل الاستخدام']]]
 ] %}
 <!doctype html>
 <html lang="ar" dir="rtl" data-bs-theme="light">
@@ -22,7 +23,7 @@
         <div class="grp">{{ g[0] }}</div>
         {% for it in g[1] %}
           {% set on = it[0] == '/admin' ? req_path == url('/admin') : req_path starts with url(it[0]) %}
-          <a class="{{ on ? 'on' }}" href="{{ url(it[0]) }}">{{ icon(it[1]) }}<span>{{ it[2] }}</span>{% if it[0] == '/admin/inquiries' and (inq.new ?? 0) > 0 %}<span class="badge-n">{{ inq.new }}</span>{% endif %}</a>
+          <a class="{{ on ? 'on' }}" href="{{ url(it[0]) }}">{{ icon(it[1]) }}<span>{{ it[2] }}</span>{% if it[0] == '/admin/inquiries' and (inq.new ?? 0) > 0 %}<span class="badge-n">{{ inq.new }}</span>{% endif %}{% if it[0] == '/admin/forms' and forms_new > 0 %}<span class="badge-n">{{ forms_new }}</span>{% endif %}</a>
         {% endfor %}
       {% endfor %}
     </nav>

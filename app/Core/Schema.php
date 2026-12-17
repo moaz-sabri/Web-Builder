@@ -4,10 +4,11 @@ declare(strict_types=1);
 namespace App\Core;
 
 /**
- * The database comes from one file: database/schema.sql. There are no migrations.
+ * The database comes from one file: database/schema.sql. There are no migration files.
  *
- * - The file holds the whole, current schema. To change it, edit it and reinstall:
- *   `php bin/console db:install --fresh` (drops every table, all data is lost).
+ * - The file holds the whole, current schema. To change it, edit it: `php bin/console db:upgrade` adds the
+ *   new tables and columns and applies declared renames, keeping the data (see SchemaUpgrader).
+ *   `db:install --fresh` drops every table and loses all data: never on a server.
  * - Placeholders keep one file portable between MySQL and SQLite:
  *   {ID} auto-increment primary key, {TEXT} long text, {INT} integer,
  *   {NOW} DEFAULT CURRENT_TIMESTAMP, {ENGINE} MySQL table options (empty on SQLite).
@@ -39,19 +40,41 @@ final class Schema
     }
 
     /**
-     * Installs into an empty database and does nothing when every table is there.
-     * A database with only some of the tables was built from another schema file: that is an error, not something to patch.
+     * Installs into an empty database, upgrades one that is behind the file, and does nothing when it matches.
+     * What cannot be upgraded without losing data is an error.
      */
     public static function ensure(): void
     {
-        $missing = self::missing();
-        if (!$missing) {
+        if (!self::missing()) {
             return;
         }
-        if (count($missing) < count(self::tables())) {
-            throw new \RuntimeException('Database does not match database/schema.sql (missing: ' . implode(', ', $missing) . '). Run: php bin/console db:install --fresh');
+        $result = self::upgrade();
+        $missing = self::missing();
+        if ($result['failed'] || $missing) {
+            throw new \RuntimeException('Database does not match database/schema.sql (missing: ' . implode(', ', $missing) . '). Run: php bin/console db:upgrade');
         }
-        self::install();
+    }
+
+    /**
+     * An empty database is installed; one with tables only gets what it lacks, and keeps its rows.
+     *
+     * @return array{done: list<string>, failed: list<string>} the statements run ($dry: that would run)
+     */
+    public static function upgrade(bool $dry = false): array
+    {
+        if (self::existingTables()) {
+            return self::upgrader()->upgrade($dry);
+        }
+        if (!$dry) {
+            self::install();
+        }
+        return ['done' => array_map(static fn (string $t): string => "CREATE TABLE $t", self::tables()), 'failed' => []];
+    }
+
+    private static function upgrader(): SchemaUpgrader
+    {
+        $statements = array_map(static fn (string $sql): string => strtr($sql, self::placeholders()), self::statements());
+        return new SchemaUpgrader(Database::pdo(), $statements, (string) file_get_contents(self::file()));
     }
 
     /**
@@ -94,10 +117,10 @@ final class Schema
         }
     }
 
-    /** @return list<string> tables the file declares that the database does not have */
+    /** @return list<string> "table" or "table.column" the file declares that the database does not have */
     public static function missing(): array
     {
-        return array_values(array_diff(self::tables(), self::existingTables()));
+        return self::upgrader()->missing();
     }
 
     /** @return list<string> tables declared in database/schema.sql, in file order */

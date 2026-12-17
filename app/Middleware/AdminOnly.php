@@ -13,7 +13,7 @@ final class AdminOnly
 {
     public function __invoke(Request $r, callable $next): Response
     {
-        if (!AuthService::check()) {
+        if (!(new AuthService())->check()) {
             return Response::redirect('/admin/login');
         }
         if ($r->method === 'POST' && !Session::csrfValid($r)) {

@@ -1,0 +1,13 @@
+{% extends 'layouts/site.twig' %}
+{% set active = page is null ? 'home' : (page.is_home ? 'home' : page.slug) %}
+{% block content %}
+<div class="container section">
+  <div class="row g-4">
+    {% for block in blocks %}
+    <div class="{{ {'half': 'col-12 col-md-6', 'third': 'col-12 col-md-4'}[block.width] ?? 'col-12' }}">
+      {% include 'blocks/' ~ block.type ~ '.twig' with {d: block.data, form: block.form ?? null, items: block.items ?? [], block_id: block.id, page: page} %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

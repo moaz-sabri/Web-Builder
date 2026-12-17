@@ -1,0 +1,17 @@
+{% set split = d.layout == 'split' %}
+{% set bg = not split and d.image %}
+{% set headline = d.headline ?: s.name %}
+<div class="hero rounded-4 {{ bg ? 'has-bg' }}"{% if bg %} style="background-image:url('{{ url(d.image) }}')"{% endif %}>
+  <div class="px-3 {{ split and d.image ? 'split' }}">
+    <div>
+      {% if s.tagline %}<span class="badge-soft">{{ s.tagline }}</span>{% endif %}
+      <h1>{{ headline }}</h1>
+      {% if d.subheadline %}<p class="lead">{{ d.subheadline|nl2br }}</p>{% endif %}
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ d.cta_url ? (d.cta_url starts with '/' ? url(d.cta_url) : d.cta_url) : url('/items') }}">{{ d.cta_label ?: type.items }}</a>
+        {% if s.whatsapp %}<a class="btn btn-wa btn-lg" target="_blank" rel="noopener" href="https://wa.me/{{ digits(s.whatsapp) }}">{{ t('actions.whatsapp') }}</a>{% endif %}
+      </div>
+    </div>
+    {% if split and d.image %}<img class="hero-img" src="{{ url(d.image) }}" alt="">{% endif %}
+  </div>
+</div>

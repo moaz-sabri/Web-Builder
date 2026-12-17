@@ -53,11 +53,22 @@ final class Lang
 
     public static function t(string $key, array $params = []): string
     {
-        $value = self::dict(self::current())[$key] ?? self::dict('en')[$key] ?? $key;
+        $value = self::dict(self::current())[$key] ?? self::dict('en')[$key] ?? self::any($key) ?? $key;
         foreach ($params as $p => $v) {
             $value = str_replace('{' . $p . '}', (string) $v, $value);
         }
         return $value;
+    }
+
+    /** The key in whichever language has it. */
+    private static function any(string $key): ?string
+    {
+        foreach (array_keys(self::available()) as $code) {
+            if (isset(self::dict($code)[$key])) {
+                return self::dict($code)[$key];
+            }
+        }
+        return null;
     }
 
     /** @return array<string,array{name:string,dir:string}> */

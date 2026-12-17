@@ -11,10 +11,11 @@ use App\Repositories\CategoryRepository;
 use App\Repositories\InquiryRepository;
 use App\Repositories\ItemRepository;
 use App\Services\AuthService;
+use App\Services\InquiryService;
 use App\Services\ItemService;
-use App\Services\SectionService;
+use App\Services\BlockService;
 
-/** Dashboard, settings, sections, items, categories and inquiries — admin only. */
+/** Dashboard, settings, items, categories and inquiries — admin only. */
 final class AdminController extends BaseController
 {
     private function page(string $view, array $data = []): Response
@@ -40,7 +41,6 @@ final class AdminController extends BaseController
             'seo' => $this->seoHealth(),
             'counts' => (new InquiryRepository())->countByStatus(),
             'itemsCount' => (new ItemRepository())->count(),
-            'sectionsCount' => count((new SectionService())->all()),
             'latest' => array_slice((new InquiryRepository())->list(), 0, 5),
         ]);
     }
@@ -77,7 +77,7 @@ final class AdminController extends BaseController
 
     public function help(Request $r): Response
     {
-        return $this->page('admin/help', ['title' => 'دليل الاستخدام', 'types' => require base_path('app/Config/site-types.php'), 'sectionTypes' => (new SectionService())->schema()]);
+        return $this->page('admin/help', ['title' => 'دليل الاستخدام', 'types' => require base_path('app/Config/site-types.php'), 'blockTypes' => (new BlockService())->types()]);
     }
 
     // ---- settings ----
@@ -112,55 +112,6 @@ final class AdminController extends BaseController
             return $this->back('/admin/settings', $e->getMessage(), 'danger');
         }
         return $this->back('/admin/settings', 'تم تغيير كلمة المرور.');
-    }
-
-    // ---- landing sections ----
-    public function sections(Request $r): Response
-    {
-        $svc = new SectionService();
-        return $this->page('admin/sections', ['title' => 'أقسام الصفحة الرئيسية', 'sections' => $svc->all(), 'schema' => $svc->schema()]);
-    }
-
-    public function sectionAdd(Request $r): Response
-    {
-        try {
-            $id = (new SectionService())->add($r->str('type', 40));
-        } catch (\InvalidArgumentException $e) {
-            return $this->back('/admin/sections', $e->getMessage(), 'danger');
-        }
-        return Response::redirect('/admin/sections/' . $id);
-    }
-
-    public function sectionEdit(Request $r, string $id): Response
-    {
-        $svc = new SectionService();
-        $sec = $svc->find((int) $id);
-        if (!$sec) {
-            return Response::redirect('/admin/sections');
-        }
-        return $this->page('admin/section-edit', ['title' => 'تعديل: ' . $sec['title'], 'sec' => $sec, 'def' => $svc->schema()[$sec['type']], 'svc' => $svc]);
-    }
-
-    public function sectionSave(Request $r, string $id): Response
-    {
-        try {
-            (new SectionService())->updateFromRequest((int) $id, $r);
-        } catch (\RuntimeException $e) {
-            return $this->back('/admin/sections/' . $id, $e->getMessage(), 'danger');
-        }
-        return $this->back('/admin/sections/' . $id, 'تم الحفظ.');
-    }
-
-    public function sectionMove(Request $r, string $id): Response
-    {
-        (new SectionService())->move((int) $id, $r->input('dir') === 'up' ? -1 : 1);
-        return Response::redirect('/admin/sections');
-    }
-
-    public function sectionDelete(Request $r, string $id): Response
-    {
-        (new SectionService())->delete((int) $id);
-        return $this->back('/admin/sections', 'تم حذف القسم.');
     }
 
     // ---- items ----
@@ -224,14 +175,13 @@ final class AdminController extends BaseController
     public function inquiries(Request $r): Response
     {
         $status = $r->str('status', 20);
-        return $this->page('admin/inquiries', ['title' => 'الطلبات والرسائل', 'rows' => (new InquiryRepository())->list($status), 'status' => $status]);
+        return $this->page('admin/inquiries', ['title' => 'الطلبات', 'rows' => (new InquiryRepository())->list($status), 'status' => $status]);
     }
 
     public function inquiryStatus(Request $r, string $id): Response
     {
-        $st = in_array($r->str('status'), ['new', 'done', 'cancelled'], true) ? $r->str('status') : 'new';
-        (new InquiryRepository())->setStatus((int) $id, $st);
-        return Response::redirect('/admin/inquiries');
+        (new InquiryService())->update((int) $id, $r->str('status', 20), $r->str('note', 500));
+        return $this->back('/admin/inquiries', 'تم تحديث الطلب.');
     }
 
     public function inquiryDelete(Request $r, string $id): Response

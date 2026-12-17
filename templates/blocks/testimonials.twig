@@ -1,0 +1,2 @@
+{% if d.title %}<h2 class="section-title">{{ d.title }}</h2>{% endif %}
+<div class="cols c3">{% for r in d.list|rows(2) %}<figure class="quote"><div class="stars" aria-label="{{ t('testimonials.five_stars') }}">★★★★★</div><blockquote class="m-0">{{ r[1] }}</blockquote><figcaption class="q-author"><span class="q-av" aria-hidden="true">{{ r[0]|slice(0,1) }}</span><cite>{{ r[0] }}</cite></figcaption></figure>{% endfor %}</div>

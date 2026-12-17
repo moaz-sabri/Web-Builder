@@ -1,0 +1,7 @@
+{% if d.title or d.text %}
+<div class="cta-box">
+  {% if d.title %}<h2>{{ d.title }}</h2>{% endif %}
+  {% if d.text %}<p>{{ d.text|nl2br }}</p>{% endif %}
+  {% if d.url %}<a class="btn btn-lg" href="{{ d.url starts with '/' ? url(d.url) : d.url }}">{{ d.button ?: t('cta.default_button') }}</a>{% endif %}
+</div>
+{% endif %}

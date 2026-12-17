@@ -1,0 +1,2 @@
+{% if d.title %}<h2 class="section-title">{{ d.title }}</h2>{% endif %}
+{% if d.images %}<div class="gallery">{% for g in d.images|split("\n") %}<a href="{{ url(g) }}" target="_blank" rel="noopener"><img src="{{ url(g) }}" alt="{{ d.title }}" loading="lazy"></a>{% endfor %}</div>{% endif %}

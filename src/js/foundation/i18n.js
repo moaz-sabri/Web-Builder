@@ -5,7 +5,8 @@
 //   export const i18n = createI18n({ messages: { ar, en }, storageKey: "p005.lang" });
 //   export const { t } = i18n;
 //
-// Missing keys fall back to the fallback language, then to the key itself (visible, never fatal).
+// Missing keys fall back to the fallback language, then to any language that has the key,
+// then to the key itself (visible, never fatal).
 
 const META = {
     ar: { name: "العربية", dir: "rtl", locale: "ar-u-nu-latn" },
@@ -38,7 +39,8 @@ export function createI18n({ messages, defaultLang = "ar", fallback = "en", stor
     let lang = known(defaultLang) ? defaultLang : languages[0];
 
     const t = (key, params) => {
-        let text = messages[lang]?.[key] ?? messages[fallback]?.[key] ?? key;
+        let text = messages[lang]?.[key] ?? messages[fallback]?.[key]
+            ?? languages.map(code => messages[code][key]).find(value => value !== undefined) ?? key;
         if (params !== undefined && params !== null) {
             const values = typeof params === "object" ? params : { n: params };
             text = text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));

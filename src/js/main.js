@@ -6,9 +6,10 @@ const root = document.documentElement;
 root.classList.add('js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const admin = document.body.classList.contains('admin');
+const editing = document.body.classList.contains('editing');   // page editor: public look, no visitor effects
 
 // ---------- PWA (public site only — admin is not installable). Foundation module.
-if (!admin) {
+if (!admin && !editing) {
   const pwa = registerPwa({
     url: '/sw.js',
     scope: '/',
@@ -83,6 +84,8 @@ if (admin) {
     document.body.appendChild(t);
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450); }, 4600);
   }
+} else if (editing) {
+  editor();
 } else {
   // ---------- Public site
   const nav = document.querySelector('.site-nav');
@@ -157,4 +160,36 @@ if (admin) {
       a.onfinish = () => { if (open) d.open = false; d.style.overflow = ''; };
     });
   });
+}
+
+// ---------- Page editor: select a block, and the "add element" dialog.
+function editor() {
+  const select = (block) => document.querySelectorAll('.ed-block').forEach((b) => b.classList.toggle('is-selected', b === block));
+  document.querySelectorAll('[data-select]').forEach((b) => b.addEventListener('click', () => {
+    const block = b.closest('.ed-block');
+    select(block.classList.contains('is-selected') ? null : block);
+  }));
+  // The block whose panel is open: bring it above the panel once the page has its final height.
+  window.addEventListener('load', () => document.querySelector('.ed-panel') && document.querySelector('.ed-block.is-selected')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const target = location.hash && document.querySelector('.ed-block' + location.hash.replace(/[^#\w-]/g, ''));
+  if (target) { select(target); window.addEventListener('load', () => target.scrollIntoView({ block: 'center', behavior: 'instant' })); }
+
+  const dialog = document.getElementById('ed-add');
+  const form = document.getElementById('ed-add-form');
+  const back = dialog.querySelector('[data-back]');
+  const show = (group) => {
+    dialog.querySelector('[data-home]').hidden = !!group;
+    dialog.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== group; });
+    back.hidden = !group;
+    dialog.scrollTop = 0;
+  };
+  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+    form.after.value = b.dataset.add;
+    show('');
+    dialog.showModal();
+  }));
+  dialog.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => show(b.dataset.group)));
+  back.addEventListener('click', () => show(''));
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 }

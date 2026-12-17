@@ -2,7 +2,7 @@
 // Runs on SQLite in memory (tests/php/run.php). Docker: docker compose exec app-001 composer test
 declare(strict_types=1);
 
-use App\Repositories\{CategoryRepository, InquiryRepository, ItemRepository, SectionRepository, SettingsRepository};
+use App\Repositories\{CategoryRepository, InquiryRepository, ItemRepository, SettingsRepository};
 use App\Services\InstallService;
 
 $fresh = function (): void {
@@ -51,20 +51,9 @@ return [
         assert_same('x', $inq->list()[0]['item_title']);
         $items->delete($id);
         assert_same(null, $inq->list()[0]['item_id']);
-        $inq->setStatus($q, 'done');
+        $inq->update($q, ['status' => 'done']);
         assert_same(['done' => 1], $inq->countByStatus());
         assert_same(14, count($inq->daily()));
-    },
-    'sections: create, move, clear' => function () use ($fresh): void {
-        $fresh();
-        $s = new SectionRepository();
-        $a = $s->create('hero', 'A', ['x' => 1]);
-        $b = $s->create('about', 'B', []);
-        $s->move($b, -1);
-        assert_same(['B', 'A'], array_map(fn ($r) => $r['title'], $s->all()));
-        assert_same('{"x":1}', (string) $s->find($a)['data']);
-        $s->clear();
-        assert_same([], $s->all());
     },
     'settings: set overwrites' => function () use ($fresh): void {
         $fresh();

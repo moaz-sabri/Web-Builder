@@ -1,0 +1,3 @@
+<div class="section-head"><h2 class="section-title">{{ d.title ?: type.items }}</h2><a href="{{ url('/items') }}">{{ t('items.view_all') }}</a></div>
+{% if not items %}<p class="muted">{{ t('items.coming_soon', {items: type.items}) }}</p>{% endif %}
+<div class="cols c4">{% for it in items %}{% include 'partials/item-card.twig' %}{% endfor %}</div>

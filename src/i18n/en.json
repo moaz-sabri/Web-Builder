@@ -31,8 +31,6 @@
   "form.email_optional": "Email (optional)",
   "form.date": "Date",
   "form.time": "Time",
-  "form.quantity": "Quantity",
-  "form.notes_address": "Notes / Address",
   "form.message": "Your message",
   "form.send": "Send",
   "contact.phone": "Phone",
@@ -62,5 +60,16 @@
   "upload.unsupported": "Unsupported image format (JPG, PNG, WebP).",
   "upload.dimensions": "The image is too large (8000 px maximum).",
   "upload.corrupt": "The image file is damaged.",
-  "upload.write": "The image could not be saved."
+  "upload.write": "The image could not be saved.",
+  "form.order_details": "Order details (address, size, quantity…)",
+  "form.send_order": "Send order",
+  "order.button": "Order now",
+  "track.title": "Order",
+  "track.new": "Received",
+  "track.processing": "In progress",
+  "track.ready": "Ready",
+  "track.done": "Delivered",
+  "track.cancelled": "This order was cancelled.",
+  "track.keep": "Keep this code (take a picture) to follow your order at any time.",
+  "track.refresh": "Refresh status"
 }

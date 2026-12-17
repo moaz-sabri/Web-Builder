@@ -6,16 +6,16 @@
 
 | الطبقة | الملفات | الدور |
 |---|---|---|
-| Controllers | `app/Controllers/SiteController.php`، `Admin/{AuthController,AdminController}.php` | HTTP فقط |
-| Services | `app/Services/{Settings,Section,Item,Inquiry,Auth,Install,Seo,Build}Service.php`، `DemoSeeder.php` | التحقق ومنطق العمل |
+| Controllers | `app/Controllers/SiteController.php`، `Admin/{Auth,Admin,Page,Form,Archive}Controller.php` | HTTP فقط |
+| Services | `app/Services/{Settings,Page,Block,Form,Item,Inquiry,Qr,Auth,SetupToken,Archive,Install,Seo}Service.php`، `ArchiveRows.php`، `DemoSeeder.php` | التحقق ومنطق العمل |
 | Repositories | `app/Repositories/*Repository.php` | الاستعلامات الوحيدة (Eloquent query builder) |
-| Models | `app/Models/{Item,Category,Section,Inquiry}.php` | Eloquent بدون timestamps |
+| Models | `app/Models/{Item,Category,Page,Block,Form,FormEntry,Inquiry,User}.php` | Eloquent بدون timestamps |
 | Middleware | `app/Middleware/{RequireSetup,AdminOnly}.php` | الإعداد الأول، الحماية + CSRF + إبطال الكاش |
 | ui | `templates/` (Twig) + `src/js/main.js` + `src/sass/{app,admin}.scss` | الموقع العام ولوحة التحكم |
 
 ## البيانات
 
-MySQL 8 (أو SQLite بـ `DB_DRIVER=sqlite`). المخطط كله في ملف واحد `database/schema.sql` (بلا ترحيل): `settings` (k/v، المفاتيح التي تبدأ بـ `_` داخلية)، `sections` (`data` نص JSON)، `categories`، `items`، `inquiries`. الكاش `Cache::remember` (Redis أو ملفات) ويُبطل كله بعد أي POST من المدير.
+MySQL 8 (أو SQLite بـ `DB_DRIVER=sqlite`). المخطط كله في ملف واحد `database/schema.sql`؛ `db:upgrade` (عند النشر وتشغيل Docker) يضيف الناقص ولا يحذف: `settings` (k/v)، `users` (مدير واحد)، `forms` و`form_entries`، `pages` و`blocks` (`data` نص JSON)، `categories`، `items`، `inquiries`. الكاش `Cache::remember` (Redis أو ملفات) ويُبطل كله بعد أي POST من المدير.
 
 ## الإضافات
 
@@ -32,22 +32,25 @@ MySQL 8 (أو SQLite بـ `DB_DRIVER=sqlite`). المخطط كله في ملف �
 #### دورة الطلب
 ```
 public/index.php → app/bootstrap.php → App::run(app/routes.php)
-  → InstallService::ensureSchema()      (الهجرات المعلّقة، مرة لكل طلب: استعلامان خفيفان)
+  → InstallService::ensureSchema()      (يبني القاعدة الفارغة)
   → Router → RequireSetup → [AdminOnly] → Controller → Service → Repository → Model (Eloquent)
   → Response (+ ترويسات الأمان و CSP من app/Config/app.php)
 ```
 - **Controller**: يقرأ الطلب، يستدعي Service، يعيد `Response::view()` أو `redirect()`.
-- **Service**: التحقق ومنطق العمل (`SectionService` يفك `data` JSON ويكمل الحقول من المخطط).
+- **Service**: التحقق ومنطق العمل (`BlockService` يفك `data` JSON ويتحقق من الحقول).
+- **نقل الموقع**: `ArchiveService` يكتب/يقرأ zip فيه `site.json` وصور `uploads/` (عبر `PharData`)؛ الملف المستورد يُعاد التحقق من كل قيمة فيه (`ArchiveRows`).
 - **Repository**: الوحيد الذي يستعلم — Eloquent query builder. لا SQL في الخدمات.
 - **الكاش**: `Cache::remember()` (JSON) مع إبطال شامل بعد أي POST من المدير (`AdminOnly`).
 
 #### البيانات
 | الجدول | المحتوى |
 |---|---|
-| `settings` | `k`/`v` — إعدادات الموقع؛ المفاتيح التي تبدأ بـ `_` داخلية (`_admin_hash`) |
-| `sections` | أقسام الصفحة: `type`, `title`, `data` (JSON), `position`, `enabled` |
+| `settings` | `k`/`v` — إعدادات الموقع |
+| `users` | حساب المدير الوحيد؛ الإعداد الأول يطلب رمز `setup-token` |
+| `pages` / `blocks` | الصفحات وبلوكاتها (`data` JSON، العرض `full`/`half`/`third`) |
 | `categories` / `items` | الكتالوج (`items.category_id` اختياري) |
-| `inquiries` | رسائل / طلبات / حجوزات الزوار |
+| `forms` / `form_entries` | فورمات المالك وردودها |
+| `inquiries` | رسائل / طلبات / حجوزات الزوار؛ `code` رمز التتبع، `note` ملاحظة يراها الزبون |
 
 #### الواجهة
 - Twig في `templates/` مع دوال المشروع في `app/bootstrap.php`.
@@ -60,7 +63,7 @@ public/index.php → app/bootstrap.php → App::run(app/routes.php)
 #### ما الذي يضيفه القالب تلقائيًا
 - `canonical` و`robots` و Open Graph وTwitter Card لكل صفحة.
 - بيانات schema.org بصيغة JSON-LD:
-  - **الرئيسية:** `LocalBusiness`/`Organization` (الشركة) + `WebSite` (بحث الموقع) + `ItemList` + `FAQPage` من قسم الأسئلة الشائعة.
+  - **الرئيسية:** `LocalBusiness`/`Organization` (الشركة) + `WebSite` (بحث الموقع) + `ItemList` + `FAQPage` من بلوك الأسئلة الشائعة.
   - **قائمة العناصر:** `BreadcrumbList` + `ItemList`.
   - **صفحة العنصر:** `Product` (متجر) أو `Service` (حجوزات/تعريفي) أو `CreativeWork` (معرض أعمال) مع الصور والعلامة التجارية وSKU والمواصفات (`additionalProperty`) و`Offer` (السعر والعملة والتوفر) والشركة البائعة.
 - `/sitemap.xml` (مع صور المنتجات) و`/robots.txt` (يمنع `/admin` والبحث الداخلي).

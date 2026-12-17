@@ -1,14 +1,15 @@
 {% extends 'layouts/admin.twig' %}
 {% set c = inq_counts() %}
-{% set tabs = [['', 'الكل', (c.new ?? 0) + (c.done ?? 0) + (c.cancelled ?? 0)], ['new', 'جديد', c.new ?? 0], ['done', 'منجز', c.done ?? 0], ['cancelled', 'ملغى', c.cancelled ?? 0]] %}
-{% set sl = {'new': 'جديد', 'done': 'منجز', 'cancelled': 'ملغى'} %}
+{% set sl = {'new': 'جديد', 'processing': 'قيد التنفيذ', 'ready': 'جاهز', 'done': 'منجز', 'cancelled': 'ملغى'} %}
+{% set tabs = [['', 'الكل', (c.new ?? 0) + (c.processing ?? 0) + (c.ready ?? 0) + (c.done ?? 0) + (c.cancelled ?? 0)]] %}
+{% for k, v in sl %}{% set tabs = tabs|merge([[k, v, c[k] ?? 0]]) %}{% endfor %}
 {% block content %}
 <div class="a-tools"><nav class="a-tabs" aria-label="تصفية الحالة">{% for f in tabs %}<a class="{{ status == f[0] ? 'on' }}" href="{{ url('/admin/inquiries' ~ (f[0] ? '?status=' ~ f[0] : '')) }}">{{ f[1] }} <em>{{ f[2] }}</em></a>{% endfor %}</nav></div>
 {% if not rows %}<div class="a-empty"><div class="big">{{ icon('inbox') }}</div><p class="mb-0">لا يوجد شيء هنا.</p></div>{% endif %}
 {% for q in rows %}
 <article class="a-card a-inq st-{{ q.status }}" style="--k:{{ min(loop.index0, 8) }}">
   <div class="top"><span class="av">{{ q.name|slice(0,1) }}</span>
-    <div class="who"><b>{{ q.name }}</b><small>{{ ago(q.created_at) }}{% if q.item_title %} · {{ q.item_title }}{% endif %}{% if q.quantity %} × {{ q.quantity }}{% endif %}</small></div>
+    <div class="who"><b>{{ q.name }}</b><small>{{ ago(q.created_at) }}{% if q.subject or q.item_title %} · {{ q.subject ?: q.item_title }}{% endif %}{% if q.code %} · <a href="{{ url('/track/' ~ q.code) }}" target="_blank" rel="noopener" dir="ltr">{{ q.code|slice(0, 6)|upper }}</a>{% endif %}</small></div>
     <span class="pill {{ q.status }}">{{ sl[q.status] ?? q.status }}</span></div>
   <div class="info">
     {% if q.phone %}<span>{{ icon('phone') }}<a href="tel:{{ q.phone }}" dir="ltr">{{ q.phone }}</a></span>{% endif %}
@@ -17,9 +18,12 @@
   </div>
   {% if q.message %}<p class="msg">{{ q.message|nl2br }}</p>{% endif %}
   <div class="acts">
-    {% for k, v in {'new': 'جديد', 'done': 'تم', 'cancelled': 'إلغاء'} %}{% if q.status != k %}
-      <form method="post" action="{{ url('/admin/inquiries/' ~ q.id) }}">{{ csrf_field() }}<input type="hidden" name="status" value="{{ k }}"><button class="btn btn-sm {{ k == 'done' ? 'btn-primary' : 'btn-outline-primary' }}">{{ v }}</button></form>
-    {% endif %}{% endfor %}
+    <form method="post" action="{{ url('/admin/inquiries/' ~ q.id) }}" class="a-order">
+      {{ csrf_field() }}
+      <select class="form-select form-select-sm" name="status" aria-label="الحالة">{% for k, v in sl %}{% if q.code or k not in ['processing', 'ready'] %}<option value="{{ k }}" {{ q.status == k ? 'selected' }}>{{ v }}</option>{% endif %}{% endfor %}</select>
+      {% if q.code %}<input class="form-control form-control-sm" name="note" value="{{ q.note }}" maxlength="500" placeholder="ملاحظة يراها الزبون">{% endif %}
+      <button class="btn btn-sm btn-primary">تحديث</button>
+    </form>
     <form method="post" action="{{ url('/admin/inquiries/' ~ q.id ~ '/delete') }}" data-confirm="حذف؟">{{ csrf_field() }}<button class="btn btn-sm btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
   </div>
 </article>

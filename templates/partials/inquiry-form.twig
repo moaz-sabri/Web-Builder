@@ -1,7 +1,10 @@
-{% set kind = type.inquiry %}
+{# kind: order | booking | message. item / block_id say what is ordered — one thing per request. #}
+{% set kind = kind ?? type.inquiry %}
 <form method="post" action="{{ url('/inquire') }}" class="row g-3">
   {{ csrf_field() }}
   <input type="hidden" name="item_id" value="{{ item.id ?? '' }}">
+  {% if order_block is defined and order_block %}<input type="hidden" name="block_id" value="{{ order_block }}">{% endif %}
+  {% if page is defined and page and not page.is_home %}<input type="hidden" name="page" value="{{ page.slug }}">{% endif %}
   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="col-sm-6"><label class="form-label">{{ t('form.name') }}</label><input class="form-control" name="name" required maxlength="150"></div>
   <div class="col-sm-6"><label class="form-label">{{ t('form.phone') }}</label><input class="form-control" name="phone" inputmode="tel" maxlength="30"></div>
@@ -9,9 +12,7 @@
   {% if kind == 'booking' %}
     <div class="col-sm-6"><label class="form-label">{{ t('form.date') }}</label><input class="form-control" type="date" name="date_wanted" min="{{ today() }}" required></div>
     <div class="col-sm-6"><label class="form-label">{{ t('form.time') }}</label><input class="form-control" type="time" name="time_wanted"></div>
-  {% elseif kind == 'order' %}
-    <div class="col-md-4"><label class="form-label">{{ t('form.quantity') }}</label><input class="form-control" type="number" name="quantity" value="1" min="1" max="99"></div>
   {% endif %}
-  <div class="col-12"><label class="form-label">{{ kind == 'order' ? t('form.notes_address') : t('form.message') }}</label><textarea class="form-control" name="message" rows="3" maxlength="2000"></textarea></div>
-  <div class="col-12"><button class="btn btn-primary btn-lg w-100">{{ kind == 'message' ? t('form.send') : type.cta }}</button></div>
+  <div class="col-12"><label class="form-label">{{ kind == 'order' ? t('form.order_details') : t('form.message') }}</label><textarea class="form-control" name="message" rows="3" maxlength="2000"></textarea></div>
+  <div class="col-12"><button class="btn btn-primary btn-lg w-100">{{ kind == 'message' ? t('form.send') : t('form.send_order') }}</button></div>
 </form>

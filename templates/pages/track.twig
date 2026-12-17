@@ -1,0 +1,28 @@
+{% extends 'layouts/site.twig' %}
+{% block title %}{{ t('track.title') }} {{ order.ref }} | {{ s.name }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:560px">
+  <div class="form-card surface surface-lg text-center d-flex flex-column gap-3">
+    <div><h1 class="h3 mb-1">{{ t('track.title') }} <span dir="ltr">{{ order.ref }}</span></h1>
+      <div class="muted">{% if order.subject %}<b>{{ order.subject }}</b> · {% endif %}<span dir="ltr">{{ order.created_at }}</span></div></div>
+    {% if order.status == 'cancelled' %}
+      <div class="track-note danger">{{ t('track.cancelled') }}</div>
+    {% else %}
+      {% set steps = [t('track.new'), t('track.processing'), t('track.ready'), t('track.done')] %}
+      {% set at = {'new': 0, 'processing': 1, 'ready': 2, 'done': 3}[order.status] ?? 0 %}
+      <ol class="track-steps">
+        {% for step in steps %}<li class="{{ loop.index0 < at ? 'done' : (loop.index0 == at ? 'now') }}"{{ loop.index0 == at ? ' aria-current="step"' }}><span>{{ loop.index0 < at ? '✓' : loop.index }}</span>{{ step }}</li>{% endfor %}
+      </ol>
+    {% endif %}
+    {% if order.note %}<div class="track-note">{{ order.note|nl2br }}</div>{% endif %}
+    {% if qr %}<div>{{ qr|raw }}</div>{% endif %}
+    <p class="muted small mb-0">{{ t('track.keep') }}</p>
+    <a class="small text-break" dir="ltr" href="{{ link }}">{{ link }}</a>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a class="btn btn-outline-primary" href="{{ url('/track/' ~ (link|split('/')|last)) }}">{{ t('track.refresh') }}</a>
+      {% if s.whatsapp %}<a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ digits(s.whatsapp) }}">{{ t('contact.whatsapp') }}</a>{% endif %}
+      {% if s.phone %}<a class="btn btn-outline-primary" href="tel:{{ s.phone }}">{{ t('contact.phone') }}</a>{% endif %}
+    </div>
+  </div>
+</div></section>
+{% endblock %}

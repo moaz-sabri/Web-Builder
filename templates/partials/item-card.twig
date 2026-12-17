@@ -4,5 +4,6 @@
     {% if it.category %}<span class="cat">{{ it.category }}</span>{% endif %}
     <h3>{{ it.title }}</h3>
     {% if type.prices and it.price is not null %}<span class="price">{{ money(it.price, s.currency) }}</span>{% endif %}
+    {% if it.orderable and it.availability != 'out_of_stock' %}<span class="btn btn-primary btn-sm">{{ t('order.button') }}</span>{% endif %}
   </span>
 </a>

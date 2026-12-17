@@ -5,7 +5,7 @@ namespace App\Services;
 
 use App\Core\Schema;
 
-/** First-run: schema + chosen site type's starting sections + admin account. */
+/** First-run: schema + home page + admin account. */
 final class InstallService
 {
     public function ensureSchema(): void
@@ -23,9 +23,7 @@ final class InstallService
         $auth->createAdmin($user, $pass);   // validates first
         $settings = new SettingsService();
         $settings->save(['site_type' => $type, 'name' => $name !== '' ? $name : 'موقعي']);
-        $sections = new SectionService();
-        if (!$sections->all()) {
-            $sections->seedFor($types[$type]['sections']);
-        }
+        (new PageService())->seedHome($types[$type]['blocks']);
+        (new SetupTokenService())->discard();
     }
 }

@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use App\Controllers\Admin\AdminController;
+use App\Controllers\Admin\ArchiveController;
 use App\Controllers\Admin\AuthController;
+use App\Controllers\Admin\FormController;
+use App\Controllers\Admin\PageController;
 use App\Controllers\SiteController;
 use App\Core\{Request, Response, Router};
 use App\Middleware\{AdminOnly, RequireSetup};
@@ -24,6 +27,8 @@ return static function (Router $r): void {
         $r->get('/items', [SiteController::class, 'items']);
         $r->get('/items/{id}', [SiteController::class, 'item']);
         $r->post('/inquire', [SiteController::class, 'inquire']);
+        $r->get('/track/{code}', [SiteController::class, 'track']);
+        $r->post('/forms/{id}', [SiteController::class, 'form']);
         $r->get('/robots.txt', [SiteController::class, 'robots']);
         $r->get('/sitemap.xml', [SiteController::class, 'sitemap']);
         $r->get('/manifest.webmanifest', [SiteController::class, 'manifest']);
@@ -41,12 +46,34 @@ return static function (Router $r): void {
             $r->post('/settings', [AdminController::class, 'settingsSave']);
             $r->post('/password', [AdminController::class, 'password']);
 
-            $r->get('/sections', [AdminController::class, 'sections']);
-            $r->post('/sections/add', [AdminController::class, 'sectionAdd']);
-            $r->get('/sections/{id}', [AdminController::class, 'sectionEdit']);
-            $r->post('/sections/{id}', [AdminController::class, 'sectionSave']);
-            $r->post('/sections/{id}/move', [AdminController::class, 'sectionMove']);
-            $r->post('/sections/{id}/delete', [AdminController::class, 'sectionDelete']);
+            $r->get('/transfer', [ArchiveController::class, 'index']);
+            $r->get('/transfer/export', [ArchiveController::class, 'export']);
+            $r->post('/transfer/import', [ArchiveController::class, 'import']);
+
+            $r->get('/pages', [PageController::class, 'index']);
+            $r->post('/pages', [PageController::class, 'create']);
+            $r->get('/pages/{id}', [PageController::class, 'edit']);
+            $r->get('/pages/{id}/preview', [PageController::class, 'preview']);
+            $r->post('/pages/{id}', [PageController::class, 'save']);
+            $r->post('/pages/{id}/move', [PageController::class, 'move']);
+            $r->post('/pages/{id}/home', [PageController::class, 'home']);
+            $r->post('/pages/{id}/delete', [PageController::class, 'delete']);
+            $r->post('/pages/{id}/blocks', [PageController::class, 'addBlock']);
+
+            $r->get('/blocks/{id}', [PageController::class, 'editBlock']);
+            $r->post('/blocks/{id}', [PageController::class, 'saveBlock']);
+            $r->post('/blocks/{id}/move', [PageController::class, 'moveBlock']);
+            $r->post('/blocks/{id}/toggle', [PageController::class, 'toggleBlock']);
+            $r->post('/blocks/{id}/duplicate', [PageController::class, 'duplicateBlock']);
+            $r->post('/blocks/{id}/delete', [PageController::class, 'deleteBlock']);
+
+            $r->get('/forms', [FormController::class, 'index']);
+            $r->post('/forms', [FormController::class, 'create']);
+            $r->get('/forms/{id}', [FormController::class, 'edit']);
+            $r->post('/forms/{id}', [FormController::class, 'save']);
+            $r->post('/forms/{id}/delete', [FormController::class, 'delete']);
+            $r->post('/form-entries/{id}/toggle', [FormController::class, 'toggleEntry']);
+            $r->post('/form-entries/{id}/delete', [FormController::class, 'deleteEntry']);
 
             $r->get('/items', [AdminController::class, 'items']);
             $r->post('/items', [AdminController::class, 'itemSave']);
@@ -62,5 +89,8 @@ return static function (Router $r): void {
             $r->post('/inquiries/{id}', [AdminController::class, 'inquiryStatus']);
             $r->post('/inquiries/{id}/delete', [AdminController::class, 'inquiryDelete']);
         });
+
+        // Last: any other single segment is a page.
+        $r->get('/{slug}', [SiteController::class, 'page']);
     });
 };

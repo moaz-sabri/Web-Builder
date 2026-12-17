@@ -1,0 +1,38 @@
+{% extends 'layouts/admin.twig' %}
+{% block actions %}<a class="btn btn-light" href="{{ url('/admin/forms') }}">كل الفورمات</a>{% endblock %}
+{% block content %}
+<details class="a-card b-settings" {{ entries ? '' : 'open' }}>
+  <summary>حقول الفورم</summary>
+  <form method="post" action="{{ url('/admin/forms/' ~ form.id) }}" class="vstack gap-3">
+    {{ csrf_field() }}
+    <label class="form-label mb-0">الاسم<input class="form-control" name="name" value="{{ form.name }}" required maxlength="100"></label>
+    <label class="form-label mb-0">نص زر الإرسال<input class="form-control" name="submit_label" value="{{ form.submit_label }}" maxlength="60"></label>
+    {% for i in 0..form.fields|length %}
+    {% set f = form.fields[i] ?? null %}
+    <fieldset class="b-field">
+      <legend>{{ f ? f.label : 'حقل جديد' }}</legend>
+      <input class="form-control" name="fields[{{ i }}][label]" value="{{ f.label ?? '' }}" placeholder="عنوان الحقل (اتركه فارغًا لحذفه)" maxlength="100" aria-label="عنوان الحقل">
+      <select class="form-select" name="fields[{{ i }}][type]" aria-label="النوع">{% for k, v in types %}<option value="{{ k }}" {{ f and f.type == k ? 'selected' }}>{{ v }}</option>{% endfor %}</select>
+      <input class="form-control" name="fields[{{ i }}][options]" value="{{ f ? f.options|join('، ') }}" placeholder="الخيارات (للقائمة فقط) مفصولة بفاصلة" aria-label="الخيارات">
+      <label class="form-check"><input class="form-check-input" type="checkbox" name="fields[{{ i }}][required]" value="1" {{ f and f.required ? 'checked' }}> إلزامي</label>
+      <label class="b-order">الترتيب <input class="form-control" type="number" name="fields[{{ i }}][order]" value="{{ i + 1 }}" min="1" max="99"></label>
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary">حفظ الفورم</button>
+  </form>
+</details>
+
+<h2 class="h5" id="entries">الردود ({{ entries|length }})</h2>
+{% for e in entries %}
+<article class="a-card b-entry">
+  <div class="b-head"><span class="pill {{ e.status }}">{{ e.status == 'new' ? 'جديد' : 'منجز' }}</span><time>{{ ago(e.created_at) }}</time></div>
+  <dl>{% for label, value in e.data %}<dt>{{ label }}</dt><dd>{{ value|nl2br }}</dd>{% endfor %}</dl>
+  <div class="b-tools">
+    <form method="post" action="{{ url('/admin/form-entries/' ~ e.id ~ '/toggle') }}">{{ csrf_field() }}<button class="btn btn-light">{{ e.status == 'new' ? 'تم التعامل' : 'إعادة كجديد' }}</button></form>
+    <form method="post" action="{{ url('/admin/form-entries/' ~ e.id ~ '/delete') }}" data-confirm="حذف هذا الرد؟">{{ csrf_field() }}<button class="btn btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+  </div>
+</article>
+{% else %}
+<p class="text-secondary">لا توجد ردود بعد.</p>
+{% endfor %}
+{% endblock %}

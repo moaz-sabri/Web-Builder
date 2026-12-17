@@ -1,0 +1,10 @@
+{# One thing to order. The form opens without JavaScript. #}
+<div class="surface surface-lg form-card">
+  <h3 class="h4">{{ d.title }}</h3>
+  {% if d.body %}<p class="muted">{{ d.body|nl2br }}</p>{% endif %}
+  {% if d.price %}<div class="price big mb-3">{{ d.price }}</div>{% endif %}
+  <details class="order-box">
+    <summary class="btn btn-primary btn-lg">{{ d.button ?: t('order.button') }}</summary>
+    <div class="pt-3">{% include 'partials/inquiry-form.twig' with {item: null, order_block: block_id, kind: type.inquiry == 'booking' ? 'booking' : 'order'} %}</div>
+  </details>
+</div>

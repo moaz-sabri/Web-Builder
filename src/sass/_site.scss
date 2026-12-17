@@ -575,3 +575,7 @@ $bp: 768px;
     .btn-icon { flex: none; width: 48px; padding: 0; }
   }
 }
+
+// ---------- Slider block: swipe, no script
+.b-slider { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px;
+  img { flex: 0 0 min(100%, 640px); width: min(100%, 640px); height: auto; min-width: 0; aspect-ratio: 3 / 2; object-fit: cover; scroll-snap-align: start; border-radius: var(--bs-border-radius-lg); } }

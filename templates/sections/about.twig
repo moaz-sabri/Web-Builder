@@ -1,8 +1,0 @@
-<section class="section" id="about"><div class="container"><div class="split">
-  {% if d.image %}<img class="ph-img" src="{{ url(d.image) }}" alt="" loading="lazy">{% endif %}
-  <div>
-    <h2 class="section-title">{{ sec.title }}</h2>
-    <p class="muted fs-5 mb-0">{{ (d.body ?? '')|nl2br }}</p>
-    {% if d.bullets %}<ul class="ticks">{% for b in d.bullets %}<li>{{ b[0] }}</li>{% endfor %}</ul>{% endif %}
-  </div>
-</div></div></section>

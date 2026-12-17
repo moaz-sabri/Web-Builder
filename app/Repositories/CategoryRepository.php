@@ -33,9 +33,9 @@ final class CategoryRepository
         Category::query()->whereKey($id)->delete();
     }
 
-    /** Removes every category and restarts the ids (demo seeding). */
+    /** Removes every category (demo seeding). MySQL refuses TRUNCATE on a referenced table. */
     public function clear(): void
     {
-        Category::query()->truncate();
+        Category::query()->delete();
     }
 }

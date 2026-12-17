@@ -27,9 +27,14 @@ final class InquiryRepository
         return $query->orderByDesc('q.id')->limit(300)->get()->all();
     }
 
-    public function setStatus(int $id, string $status): void
+    public function update(int $id, array $data): void
     {
-        Inquiry::query()->whereKey($id)->update(['status' => $status]);
+        Inquiry::query()->whereKey($id)->update($data);
+    }
+
+    public function findByCode(string $code): ?Inquiry
+    {
+        return Inquiry::query()->where('code', $code)->first();
     }
 
     public function delete(int $id): void
@@ -65,9 +70,9 @@ final class InquiryRepository
         return Inquiry::query()->where('ip_hash', $hash)->where('created_at', '>=', date('Y-m-d H:i:s', time() - $minutes * 60))->count();
     }
 
-    /** Removes every inquiry and restarts the ids (demo seeding). */
+    /** Removes every inquiry (demo seeding). MySQL refuses TRUNCATE on a referenced table. */
     public function clear(): void
     {
-        Inquiry::query()->truncate();
+        Inquiry::query()->delete();
     }
 }

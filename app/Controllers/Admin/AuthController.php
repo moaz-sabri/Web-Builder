@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Session;
 use App\Services\AuthService;
 use App\Services\InstallService;
+use App\Services\SetupTokenService;
 
 final class AuthController extends BaseController
 {
@@ -17,6 +18,7 @@ final class AuthController extends BaseController
         if ((new AuthService())->isSetUp()) {
             return Response::redirect('/admin/login');
         }
+        (new SetupTokenService())->token();   // creates the file the owner has to read
         return $this->render('admin/setup', ['types' => require base_path('app/Config/site-types.php'), 'title' => 'إعداد الموقع']);
     }
 
@@ -26,6 +28,9 @@ final class AuthController extends BaseController
             return $this->back('/admin/setup', 'انتهت الجلسة.', 'danger');
         }
         try {
+            if (!(new SetupTokenService())->matches($r->str('token', 100))) {
+                return $this->back('/admin/setup', 'رمز الإعداد غير صحيح.', 'danger');
+            }
             (new InstallService())->install($r->str('site_type', 30), $r->str('name', 150), $r->str('user', 60), (string) $r->input('pass', ''));
         } catch (\RuntimeException $e) {
             return $this->back('/admin/setup', $e->getMessage(), 'danger');
@@ -35,7 +40,7 @@ final class AuthController extends BaseController
 
     public function loginForm(Request $r): Response
     {
-        return AuthService::check() ? Response::redirect('/admin') : $this->render('admin/login', ['title' => 'دخول المدير']);
+        return (new AuthService())->check() ? Response::redirect('/admin') : $this->render('admin/login', ['title' => 'دخول المدير']);
     }
 
     public function login(Request $r): Response
@@ -44,7 +49,7 @@ final class AuthController extends BaseController
             return $this->back('/admin/login', 'انتهت الجلسة.', 'danger');
         }
         try {
-            if ((new AuthService())->attempt($r->str('user', 60), (string) $r->input('pass', ''))) {
+            if ((new AuthService())->attempt($r->str('user', 60), (string) $r->input('pass', ''), $r->ip())) {
                 return Response::redirect('/admin');
             }
         } catch (\RuntimeException $e) {

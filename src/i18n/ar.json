@@ -31,8 +31,6 @@
   "form.email_optional": "البريد الإلكتروني (اختياري)",
   "form.date": "التاريخ",
   "form.time": "الوقت",
-  "form.quantity": "الكمية",
-  "form.notes_address": "ملاحظات / العنوان",
   "form.message": "رسالتك",
   "form.send": "إرسال",
   "contact.phone": "الهاتف",
@@ -62,5 +60,16 @@
   "upload.unsupported": "صيغة الصورة غير مدعومة (JPG, PNG, WebP).",
   "upload.dimensions": "أبعاد الصورة كبيرة جدًا (الحد 8000px).",
   "upload.corrupt": "ملف الصورة تالف.",
-  "upload.write": "تعذّر حفظ الصورة."
+  "upload.write": "تعذّر حفظ الصورة.",
+  "form.order_details": "تفاصيل الطلب (العنوان، المقاس، الكمية…)",
+  "form.send_order": "إرسال الطلب",
+  "order.button": "اطلب الآن",
+  "track.title": "طلب رقم",
+  "track.new": "استلمنا طلبك",
+  "track.processing": "قيد التنفيذ",
+  "track.ready": "جاهز",
+  "track.done": "تم التسليم",
+  "track.cancelled": "أُلغي هذا الطلب.",
+  "track.keep": "احتفظ بهذا الرمز (صوّره) لتتابع طلبك في أي وقت.",
+  "track.refresh": "تحديث الحالة"
 }

@@ -1,0 +1,28 @@
+{% extends 'layouts/admin.twig' %}
+{% set subtitle = pages|length ~ ' صفحة' %}
+{% block content %}
+<form method="post" action="{{ url('/admin/pages') }}" class="a-card b-new">
+  {{ csrf_field() }}
+  <input class="form-control" name="title" placeholder="عنوان الصفحة الجديدة" required maxlength="200" aria-label="عنوان الصفحة الجديدة">
+  <button class="btn btn-primary">{{ icon('plus') }} صفحة جديدة</button>
+</form>
+{% for p in pages %}
+<article class="a-card b-row">
+  <a class="b-title" href="{{ url('/admin/pages/' ~ p.id) }}"><b>{{ p.title }}</b><small dir="ltr">{{ p.is_home ? '/' : '/' ~ p.slug }}</small></a>
+  <div class="b-tags">
+    {% if p.is_home %}<span class="pill feat">الرئيسية</span>{% endif %}
+    {% if p.status != 'published' %}<span class="pill hidden">مسودة</span>{% endif %}
+  </div>
+  <div class="b-tools">
+    {% for dir, label in {'-1': '↑', '1': '↓'} %}
+    <form method="post" action="{{ url('/admin/pages/' ~ p.id ~ '/move') }}">{{ csrf_field() }}<input type="hidden" name="dir" value="{{ dir }}"><button class="btn btn-light" aria-label="{{ dir < 0 ? 'أعلى' : 'أسفل' }}" {{ (dir < 0 and loop.parent.loop.first) or (dir > 0 and loop.parent.loop.last) ? 'disabled' }}>{{ label }}</button></form>
+    {% endfor %}
+    <a class="btn btn-outline-primary" href="{{ url('/admin/pages/' ~ p.id) }}">{{ icon('edit') }} تعديل</a>
+    {% if not p.is_home %}
+    <form method="post" action="{{ url('/admin/pages/' ~ p.id ~ '/home') }}" data-confirm="جعلها الصفحة الرئيسية؟">{{ csrf_field() }}<button class="btn btn-light" aria-label="اجعلها الرئيسية">{{ icon('home') }}</button></form>
+    <form method="post" action="{{ url('/admin/pages/' ~ p.id ~ '/delete') }}" data-confirm="حذف الصفحة وكل محتواها؟">{{ csrf_field() }}<button class="btn btn-outline-danger" aria-label="حذف">{{ icon('trash') }}</button></form>
+    {% endif %}
+  </div>
+</article>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,2 @@
+{% if d.title %}<h2 class="section-title">{{ d.title }}</h2>{% endif %}
+<div class="faq">{% for r in d.list|rows(2) %}<details class="surface"><summary>{{ r[0] }}</summary><p>{{ r[1] }}</p></details>{% endfor %}</div>

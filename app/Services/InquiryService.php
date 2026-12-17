@@ -9,19 +9,29 @@ use App\Repositories\InquiryRepository;
 
 final class InquiryService
 {
+    /** The steps of an order; messages use new, done and cancelled only. */
+    public const STATUSES = ['new', 'processing', 'ready', 'done', 'cancelled'];
+    private const PER_HOUR = 10;
+
     public function __construct(private InquiryRepository $repo = new InquiryRepository())
     {
     }
 
-    /** @throws \RuntimeException with a user-facing Arabic message */
-    public function submit(Request $r, string $kind, ?int $itemId): void
+    /**
+     * One request for one thing. Anything but a plain message gets a secret code to follow it with.
+     *
+     * @param string|null $subject what is ordered, taken from the site's own content, never from the visitor
+     * @return string|null the tracking code
+     * @throws \RuntimeException with a user-facing Arabic message
+     */
+    public function submit(Request $r, string $kind, ?int $itemId, ?string $subject = null): ?string
     {
         if ($r->str('website') !== '') {   // honeypot
-            return;
+            return null;
         }
         $hash = hash('sha256', $r->ip() . (string) env('APP_KEY', 'k'));
         $n = Cache::hit('inq:' . $hash, 3600);
-        if (($n ?? $this->repo->recentFromIp($hash)) >= ($n === null ? 5 : 6)) {
+        if (($n ?? $this->repo->recentFromIp($hash) + 1) > self::PER_HOUR) {
             throw new \RuntimeException('عدد الطلبات كبير، حاول لاحقًا.');
         }
         $name = $r->str('name', 150);
@@ -48,9 +58,34 @@ final class InquiryService
         $this->repo->create([
             'kind' => $kind, 'item_id' => $itemId ?: null, 'name' => $name, 'phone' => $phone ?: null,
             'email' => $email ?: null, 'message' => mb_substr(trim((string) $r->input('message', '')), 0, 2000),
-            'date_wanted' => $date, 'time_wanted' => $time,
-            'quantity' => $kind === 'order' ? max(1, min(99, (int) $r->input('quantity', 1))) : null,
-            'ip_hash' => $hash,
+            'date_wanted' => $date, 'time_wanted' => $time, 'ip_hash' => $hash,
+            'subject' => $subject !== null ? mb_substr($subject, 0, 200) : null,
+            'code' => $code = $kind === 'message' ? null : bin2hex(random_bytes(10)),
+        ]);
+        return $code;
+    }
+
+    /** What the holder of a code may see: never the name or contact details. */
+    public function track(string $code): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{20}$/', $code) || !($order = $this->repo->findByCode($code))) {
+            return null;
+        }
+        return [
+            'ref' => strtoupper(substr($code, 0, 6)),
+            'kind' => (string) $order['kind'],
+            'subject' => (string) $order['subject'],
+            'status' => (string) $order['status'],
+            'note' => (string) $order['note'],
+            'created_at' => substr((string) $order['created_at'], 0, 16),
+        ];
+    }
+
+    public function update(int $id, string $status, string $note): void
+    {
+        $this->repo->update($id, [
+            'status' => in_array($status, self::STATUSES, true) ? $status : 'new',
+            'note' => mb_substr(trim($note), 0, 500) ?: null,
         ]);
     }
 }
